@@ -15,9 +15,12 @@ The SIEM module requires an Advanced subscription. For licensing details, see th
 
 1. Go to **SIEM** > **Settings** > **Health**.
 1. Review the **Collector Health** table.
+<!-- step: fsg20-01-collector-health -->
 1. Confirm that the **Last File Received** time is recent. A recent time means that the collector is uploading logs to FortiSOC.
 
-![SIEM collector health](siem-collector-health.png?height=400px)
+
+<!-- capture: fsg20-01-collector-health -->
+![fsg20-01-collector-health](fsg20-01-collector-health.png)
 
 {{% notice note %}}
 A collector can show a health status other than **Normal**, for example during a restart or when a source is offline. Investigate the status before you assume that data is missing. Use the troubleshooting table below.
@@ -27,20 +30,28 @@ A collector can show a health status other than **Normal**, for example during a
 
 1. Go to **SIEM** > **CMDB**.
 1. Change **Discovered by** from **All** to your collector name.
+<!-- step: fsg20-02-cmdb-discovered-by -->
 1. Review the devices. Confirm that each device you expect is listed and that its **Event Status** is **Normal**.
 
-![CMDB devices discovered by a collector](cmdb-discovered-by.png?height=400px)
+
+<!-- capture: fsg20-02-cmdb-discovered-by -->
+![fsg20-02-cmdb-discovered-by](fsg20-02-cmdb-discovered-by.png)
 
 ## 3. Check analytics
 
 1. Go to **Cases & Alerts** > **Search**.
+<!-- step: fsg20-03-search-load-report -->
 1. Select **Load Report**, choose **Top Reporting Devices**, open the drop-down arrow, and click **Run**.
 
-   ![Load the Top Reporting Devices report](load-report-shortcuts.png?height=400px)
 
+   <!-- capture: fsg20-03-search-load-report -->
+   ![fsg20-03-search-load-report](fsg20-03-search-load-report.png)
+
+<!-- step: fsg20-10-top-reporting-devices -->
 1. Review the results. Device names should be consistent, and the log volumes should show the relative activity of each device.
 
-![Top Reporting Devices report](top-reporting-devices-report.png?height=400px)
+<!-- capture: fsg20-10-top-reporting-devices -->
+![fsg20-10-top-reporting-devices](fsg20-10-top-reporting-devices.png)
 
 Compare the top reporting devices with the devices in the CMDB. Every device that sends logs should appear in both places.
 

@@ -10,7 +10,7 @@ Playbooks in the SOAR module automate response actions. A playbook works only wh
 ## Check the connectors
 
 1. Go to **Automation** > **Connectors**.
-1. Find the **Fortinet FortiGuard IOC** connector and open it.
+1. Find the **Fortinet FortiGuard Threat Intelligence** connector and open it.
 1. Confirm that the connector is **Active**, that its configuration status is **Completed**, and that its health check is **Available**.
 
 ![FortiGuard IOC connector configuration](fortiguard-connector-configuration.png?height=500px)
@@ -25,9 +25,12 @@ The SOAR module ingests alerts from the SIEM and Analyzer components.
 
 1. Go to **Automation** > **Data Ingestion**.
 1. Select the **Fortinet FortiSIEM** connector and expand its configuration.
+<!-- step: fsg20-06-data-ingestion -->
 1. Review the **Status**, **Schedule**, and **Last Data Pulled On** columns.
 
-![FortiSIEM data ingestion settings](fortisiem-data-ingestion.png?height=400px)
+
+<!-- capture: fsg20-06-data-ingestion -->
+![fsg20-06-data-ingestion](fsg20-06-data-ingestion.png)
 
 The schedule controls how quickly an analyst sees a new alert in the SOAR after the alert is generated in the SIEM. In the example above, the FortiSIEM configuration polls every 8 minutes.
 
@@ -41,9 +44,12 @@ Ingestion is not instant. The FortiSIEM schedule is typically 8 minutes, and the
 
 TIM enriches alerts by checking whether IP addresses, domains, and file hashes in an alert are known threats. Without TIM, an analyst must research each indicator by hand. The FortiGuard IOC connector and other threat intelligence connectors feed this module.
 
+<!-- step: fsg20-07-tim-menu -->
 1. Go to **Threat Intel Management** and review the menu.
 
-   ![Threat Intel Management menu](threat-intel-management-menu.png?height=350px)
+
+   <!-- capture: fsg20-07-tim-menu -->
+   ![fsg20-07-tim-menu](fsg20-07-tim-menu.png)
 
 The menu contains these areas:
 

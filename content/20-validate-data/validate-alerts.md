@@ -18,13 +18,19 @@ Go to **Cases & Alerts** > **Alerts** > **Alert List**.
    | **Type** | **Data Leakage** |
    | **Source** | `Fortinet FortiSIEM` |
 
-   ![Alert list filtered by source](alert-list-source-filter.png?height=300px)
+
+   <!-- capture: fsg20-08-alerts-by-source -->
+   ![fsg20-08-alerts-by-source](fsg20-08-alerts-by-source.png)
 
 1. Open any alert by double-clicking it. Data leakage alerts describe events such as a mailbox sign-in from an unexpected location, excessive outbound mail, or a suspicious file created on a server.
+<!-- step: fsg20-09-alert-detail -->
 1. Review the alert:
    - **Find the triggering event:** Look in the alert details for the event or log that caused the alert.
    - **Find extracted indicators:** Look for the indicators section on the alert. If none appear, the alert type may not produce indicators. Try an alert with an IP address in its title, because those are more likely to have indicators extracted.
    - **Review the playbooks:** Select the **Audit Logs** tab on the alert. It lists the playbooks that ran automatically. If no playbooks are listed, check the historical playbook logs.
+
+   <!-- capture: fsg20-09-alert-detail -->
+   ![fsg20-09-alert-detail](fsg20-09-alert-detail.png)
 
 ## Find an unauthorized access alert
 

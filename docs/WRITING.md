@@ -21,13 +21,17 @@ This site is customer-facing. Every page must be safe to publish on the open int
 - No "Continue to the next page" boxes (the theme has next/previous navigation).
 
 ## Never publish (text or pictures)
-- Credentials or default passwords, API keys, tokens, private keys, certificate bodies.
-- Account IDs, IAM account numbers, serial numbers, tenant host names (`<id>.us-west-1.fortisoc.forticloud.com`),
-  e-mail addresses, people's names other than the product's own UI defaults.
-- IP addresses outside the documentation ranges 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 (and 10.x/192.168.x
-  only when generic and not tied to a real lab), internal host names (fortilab, fndn, tec.myfortinet, svl-*).
-- Use placeholders: `<your-account-id>`, `<tenant>.<region>.fortisoc.forticloud.com`, `<agent-name>`.
+- Credentials, passwords, API keys, tokens, private keys, certificate bodies.
+- The real tenant's identity: account ID, IAM account number, tenant serial, tenant host name
+  (`<id>.<region>.fortisoc.forticloud.com`), and real people's e-mail addresses and names.
+- Internal Fortinet host names and lab infrastructure addresses (fortilab, fndn, tec.myfortinet, svl-*, the pod
+  networks).
+
+## Fine to show
+Replay and demo data is not sensitive: asset and device names, alert and case details, replayed attacker and victim
+IPs, test user names (testuser_1), playbook names, example agent names. Do not mask it; a picture full of black boxes
+teaches nothing.
 
 ## Screenshots
-- Open every picture you keep and check it against the list above. A picture with sensitive data is either masked
-  (solid box over the region, drawn with Pillow) or dropped. If dropped, the step text must still stand on its own.
+- Open every picture you keep and check it against the never-publish list. Mask only those items (solid box);
+  drop a picture only when they cannot be masked. If dropped, the step text must still stand on its own.

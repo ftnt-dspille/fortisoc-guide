@@ -1,0 +1,9 @@
+# The FortiSOC Guide pictures are taken on a FortiSOC tenant, entered through FortiCloud IAM (never a typed password).
+# Before a run, in the docubot kit: make forticloud-signin T=<this repo> DEVICE=fsoc, then in that window:
+#   FortiCloud sign-in -> https://fortisoc.forticloud.com/ -> Login -> Select an account -> Enter (leave the tab open).
+# The real tenant URL lives in the gitignored docubot/labconfig.local.yaml.
+devices:
+  fsoc:
+    type: gui
+    product: fortisoc
+    url: https://tenant.fortisoc.example.com

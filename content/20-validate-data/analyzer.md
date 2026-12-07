@@ -18,7 +18,12 @@ The steps below apply to both.
 
 1. Go to **Analyzer** > **Device Manager**.
 1. Review the list of logging devices. Each device shows a status of **Up** or **Down**, its platform, and its last log time.
+<!-- step: fsg20-04-analyzer-devices -->
 1. Find your FortiGate or other Fabric devices. Confirm that each is **Up** and that its last log time is recent.
+
+<!-- capture: fsg20-04-analyzer-devices -->
+![fsg20-04-analyzer-devices](fsg20-04-analyzer-devices.png)
+
 
 {{% notice note %}}
 The device list depends on your environment. The status of each device and the time that its logs were last received show whether data is current.
@@ -27,8 +32,13 @@ The device list depends on your environment. The status of each device and the t
 ## Check the log view
 
 1. Go to **Analyzer** > **Log View**.
-1. Select the device type, such as **FortiGate**.
-1. Set the time range, for example **Last 7 days**, and review the traffic logs.
+1. Add a filter if you want to narrow the logs, for example to one device.
+<!-- step: fsg20-05-analyzer-log-view -->
+1. Set the time range, for example **Last 7 Days**, and review the logs. If none appear, choose **Any time** to see every stored log.
+
+<!-- capture: fsg20-05-analyzer-log-view -->
+![fsg20-05-analyzer-log-view](fsg20-05-analyzer-log-view.png)
+
 
 Use this view to confirm that a FortiGate or other Fabric device is onboarded correctly and is producing logs. If the view has no entries for a device, check that the device is configured to send logs to FortiSOC.
 
