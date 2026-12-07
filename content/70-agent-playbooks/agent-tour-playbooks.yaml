@@ -1,0 +1,75 @@
+collection: Agent Tour
+description: Playbooks that run on an on-premises agent with the SSH connector.
+playbooks:
+  - name: "Agent: Host Facts"
+    description: Run three read-only commands on the agent's SSH target.
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: Agent Host Facts
+        requires_record: false
+        next: Host Facts
+      - name: Host Facts
+        type: connector
+        connector: ssh
+        operation: run_remote_command
+        config: tour-ssh
+        on_remote: "<your agent ID>"
+        params:
+          cmd: "hostname; whoami; uptime"
+  - name: "Agent: Check Port"
+    description: Check that a TCP port is listening on the agent's SSH target and note the result on the alert.
+    parameters: [port]
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: Agent Check Port
+        inputVariables:
+          - {name: port}
+        next: Check Port
+      - name: Check Port
+        type: connector
+        connector: ssh
+        operation: run_remote_command
+        config: tour-ssh
+        on_remote: "<your agent ID>"
+        params:
+          cmd: "ss -ltn 'sport = :{{ vars.input.params.port | int }}' | tail -n +2 | grep -q . && echo listening || echo closed"
+          allowed_exit: "0"
+        next: Note Result
+      - name: Note Result
+        type: set_variable
+        variables:
+          port_state: "{{ vars.steps.Check_Port.data | trim }}"
+        message:
+          content: "Port {{ vars.input.params.port }} on the agent's SSH target: {{ vars.steps.Check_Port.data | trim }}"
+          record: "{{ vars.input.records[0]['@id'] }}"
+  - name: "Agent: Block IP on Script Host"
+    description: Run /opt/ir/blocklist.py on another host through the agent, with quoted inputs.
+    parameters: [ip, reason, ticket]
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        button_label: Block IP on Script Host
+        inputVariables:
+          - {name: ip}
+          - {name: reason}
+          - {name: ticket}
+        next: Run Script
+      - name: Run Script
+        type: connector
+        connector: ssh
+        operation: run_remote_command
+        config: script-host
+        on_remote: "<your agent ID>"
+        params:
+          cmd: "/opt/ir/blocklist.py --ip {{ vars.input.params.ip | quote }} --reason {{ vars.input.params.reason | quote }} --ticket {{ vars.input.params.ticket | default('') | quote }}"
+          allowed_exit: "0"
+        next: Parse Result
+      - name: Parse Result
+        type: set_variable
+        variables:
+          result: "{{ vars.steps.Run_Script.data | replace('\\r', '') | trim | from_json }}"
