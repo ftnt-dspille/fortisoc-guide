@@ -11,6 +11,7 @@ Go to **Cases & Alerts** > **Alerts** > **Alert List**.
 
 ## Find a data leakage alert
 
+<!-- step: fsg20-08-alerts-by-source -->
 1. Filter the alert list by:
 
    | Filter | Value |

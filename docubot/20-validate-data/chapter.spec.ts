@@ -7,7 +7,7 @@ import { chapter } from 'docubot';
 import { fortisoc, fortisoarPolicy, fsocPages } from 'docubot/products/fortisoc';
 
 /** The collector the guide filters the CMDB by: the one the tenant's devices report through. */
-const COLLECTOR = process.env.FSG_COLLECTOR ?? 'xperts_collector';
+const COLLECTOR = 'xperts_collector';
 
 export default chapter('20-validate-data', {
   devices: ['fsoc'],
