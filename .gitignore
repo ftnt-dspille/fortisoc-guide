@@ -5,3 +5,4 @@ resources/
 .hugo_build.lock
 .docubot/
 docubot/labconfig.local.yaml
+docs/plans/
