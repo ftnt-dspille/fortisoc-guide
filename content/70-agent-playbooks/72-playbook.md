@@ -55,7 +55,7 @@ Your tenant can contain playbooks, indicators and agents from other users. Inclu
    | Select module | **Indicators** |
    | Execution behaviour | **Requires record input to run**, run separately for each selected record |
 
-   ![Manual trigger configured on the Indicators module](trigger-manual-start.png)
+   ![Manual trigger configured on the Indicators module](fsg72-01-trigger-manual-start.png)
 
 2. Click **Save**. The designer opens with a **Start** step.
 
@@ -77,7 +77,7 @@ Your tenant can contain playbooks, indicators and agents from other users. Inclu
    | Time to Live | `1 Hour` |
    | VDOM | Leave blank |
 
-   ![Block On FortiGate step with Target set to Agent](block-on-fortigate-step.png)
+   ![Block On FortiGate step with Target set to Agent](fsg72-02-block-on-fortigate-step.png)
 
 4. Click **Save** on the step.
 
@@ -125,7 +125,7 @@ Use **Get Blocked IP Addresses** for the read-back. **Get Quarantine Hosts** rea
    | Value | A documentation address, such as `203.0.113.10` |
    | Type | **IP Address** |
 
-   ![New indicator with a documentation IP address](create-indicator.png)
+   ![New indicator with a documentation IP address](fsg72-03-create-indicator.png)
 
 3. Click **Save**.
 
