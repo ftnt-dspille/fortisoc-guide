@@ -1,6 +1,7 @@
 // Build a block playbook that runs on an agent: the collection, the manual trigger on the Indicators
-// module, the FortiGate block step with Target > Agent, and the test indicator's Add form — the
-// pictures of 72-playbook.md, taken from live tenant state the step builds first.
+// module, the FortiGate block and verify steps drag-placed on the canvas (each picture shows the
+// canvas growing), and the test indicator's Add form — the pictures of 72-playbook.md, taken from
+// live tenant state the step builds first.
 //
 // Scratch: the step creates its own collection, playbook and indicator and tags them; the run's
 // teardown deletes all three and verifies they are gone. Nothing else on the tenant is touched.
@@ -62,12 +63,15 @@ export default chapter('70-agent-playbooks', {
       });
 
       // The block step with Target > Agent: its picture shows the panel filled, before its save.
+      // place: 'drag' — the reader's way (drag the handle to an empty spot below): the saved step
+      // lands there and its route from Start builds on save, so the canvas grows in every picture.
       await fsoc.ui.designer.addConnectorStep({
         fromStep: 'Start',
         name: 'Block On FortiGate',
         connector: 'Fortinet FortiGate',
         configuration: fgConfig,
         action: 'Block IP Address',
+        place: 'drag',
         target: 'agent',
         agent,
         params: {
@@ -79,19 +83,27 @@ export default chapter('70-agent-playbooks', {
           await fsoc.shot('fsg72-02-block-on-fortigate-step');
         },
       });
+      // The canvas shows the committed, connected step only after the playbook save (a step save
+      // alone leaves the node as "Select a Step (PLACEHOLDER)"): save, prove the model, then shoot.
+      await fsoc.ui.designer.savePlaybook();
+      await fsoc.ui.designer.expectStepConnected({ parent: 'Start', step: 'Block On FortiGate' });
+      await fsoc.shot('fsg72-04-canvas-block-connected');
 
-      // The read-back step completes the playbook (the prose has no picture of it). Publish, then
-      // wire the routes REST-side: the palette-built canvas is not auto-wired on 8.0.
+      // The read-back step completes the chain; its save builds the second route the same way.
       await fsoc.ui.designer.addConnectorStep({
         fromStep: 'Block On FortiGate',
         name: 'Verify On Device',
         connector: 'Fortinet FortiGate',
         configuration: fgConfig,
         action: 'Get Blocked IP Addresses',
+        place: 'drag',
         target: 'agent',
         agent,
         params: { 'Block Method': { select: 'Quarantine Based' } },
       });
+      await fsoc.ui.designer.savePlaybook();
+      await fsoc.ui.designer.expectStepConnected({ parent: 'Block On FortiGate', step: 'Verify On Device' });
+      await fsoc.shot('fsg72-05-canvas-chain');
       await fsoc.ui.designer.finishPlaybook({
         workflowUuid: pb.uuid,
         chain: ['Start', 'Block On FortiGate', 'Verify On Device'],
@@ -113,7 +125,7 @@ export default chapter('70-agent-playbooks', {
         },
       });
       ctx.scratch.track({ kind: 'indicators', id: uuid, label: IP });
-      return `playbook ${pb.uuid}; indicator ${uuid}; shots 3`;
+      return `playbook ${pb.uuid}; indicator ${uuid}; shots 5`;
     },
   },
 });

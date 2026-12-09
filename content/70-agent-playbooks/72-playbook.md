@@ -79,7 +79,9 @@ Your tenant can contain playbooks, indicators and agents from other users. Inclu
 
    ![Block On FortiGate step with Target set to Agent](fsg72-02-block-on-fortigate-step.png)
 
-4. Click **Save** on the step.
+4. Click **Save** on the step, then click **Save Playbook** at the top right. The canvas now shows **Start** connected to **Block On FortiGate**.
+
+   ![The canvas with Start connected to Block On FortiGate](fsg72-04-canvas-block-connected.png)
 
 {{% notice tip %}}
 **Target > Agent** decides where the step runs. With **Self**, the step runs inside FortiSOC, which cannot reach a private FortiGate address. **Select Agent** lists only the configurations that belong to the agent you pick. If your configuration is missing from the list, it belongs to a different agent. Create it on the agent you selected.
@@ -106,7 +108,10 @@ A block call that returns success does not prove the block exists. Ask the devic
    | Action | **Get Blocked IP Addresses** |
    | Block Method | **Quarantine Based** |
 
-3. Click **Save** on the step, then click **Save Playbook** at the top right.
+3. Click **Save** on the step, then click **Save Playbook** at the top right. The canvas shows the whole chain, **Start** through **Verify On Device**.
+
+   ![The finished playbook chain on the canvas](fsg72-05-canvas-chain.png)
+
 4. Make sure the playbook is **Active** in your collection's list.
 
 {{% notice warning %}}
