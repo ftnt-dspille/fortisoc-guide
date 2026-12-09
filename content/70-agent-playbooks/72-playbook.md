@@ -108,9 +108,11 @@ A block call that returns success does not prove the block exists. Ask the devic
    | Action | **Get Blocked IP Addresses** |
    | Block Method | **Quarantine Based** |
 
+   ![Verify On Device step with Target set to Agent](fsg72-05-verify-on-device-step.png)
+
 3. Click **Save** on the step, then click **Save Playbook** at the top right. The canvas shows the whole chain, **Start** through **Verify On Device**.
 
-   ![The finished playbook chain on the canvas](fsg72-05-canvas-chain.png)
+   ![The finished playbook chain on the canvas](fsg72-06-canvas-chain.png)
 
 4. Make sure the playbook is **Active** in your collection's list.
 

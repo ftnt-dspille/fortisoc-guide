@@ -90,6 +90,7 @@ export default chapter('70-agent-playbooks', {
       await fsoc.shot('fsg72-04-canvas-block-connected');
 
       // The read-back step completes the chain; its save builds the second route the same way.
+      // Its filled panel gets the same before-save picture the block step has.
       await fsoc.ui.designer.addConnectorStep({
         fromStep: 'Block On FortiGate',
         name: 'Verify On Device',
@@ -100,10 +101,13 @@ export default chapter('70-agent-playbooks', {
         target: 'agent',
         agent,
         params: { 'Block Method': { select: 'Quarantine Based' } },
+        onFilled: async () => {
+          await fsoc.shot('fsg72-05-verify-on-device-step');
+        },
       });
       await fsoc.ui.designer.savePlaybook();
       await fsoc.ui.designer.expectStepConnected({ parent: 'Block On FortiGate', step: 'Verify On Device' });
-      await fsoc.shot('fsg72-05-canvas-chain');
+      await fsoc.shot('fsg72-06-canvas-chain');
       await fsoc.ui.designer.finishPlaybook({
         workflowUuid: pb.uuid,
         chain: ['Start', 'Block On FortiGate', 'Verify On Device'],
@@ -125,7 +129,7 @@ export default chapter('70-agent-playbooks', {
         },
       });
       ctx.scratch.track({ kind: 'indicators', id: uuid, label: IP });
-      return `playbook ${pb.uuid}; indicator ${uuid}; shots 5`;
+      return `playbook ${pb.uuid}; indicator ${uuid}; shots 6`;
     },
   },
 });
