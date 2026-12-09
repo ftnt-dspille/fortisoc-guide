@@ -22,3 +22,4 @@ Each guide stands on its own, and they follow the order a SOC works in:
 | [Agent playbooks]({{< relref "/70-agent-playbooks" >}}) | Build playbooks that run on an agent |
 | [AI in FortiSOC]({{< relref "/75-ai" >}}) | Use AI enrichment, insights and the investigation agent |
 | [Next steps]({{< relref "/80-next-steps" >}}) | Where to go from here |
+| [FortiGuard SOCaaS]({{< relref "/85-socaas" >}}) | Work the escalations the Fortinet SOC raises in SOCaaS, from ingest to containment on your FortiGate |
