@@ -21,14 +21,17 @@ The text uses placeholders, such as `<agent-name>`. The screenshots keep the exa
 
 ## 1. Install the SSH connector
 
+<!-- step: fsg74-01-config-pictures -->
 1. Open **Content Hub > Discover**, search for `SSH`, and open the **SSH** connector.
 2. Click **Install**, then **Confirm**. The connector installs on the tenant.
 
-   ![SSH connector in Content Hub Discover](content-hub-ssh-connector.png)
+<!-- capture: fsg74-01-content-hub-ssh-connector -->
+![fsg74-01-content-hub-ssh-connector](fsg74-01-content-hub-ssh-connector.png)
 
 3. Open **Content Hub > Manage**, open **SSH**, and select the **Agents** tab. Click **Install Connector On Agent** and select your agent. The row shows **Installed (Active)** when the agent has the connector.
 
-   ![SSH connector installed on the agent](ssh-connector-agents-tab.png)
+<!-- capture: fsg74-02-ssh-connector-agents-tab -->
+![fsg74-02-ssh-connector-agents-tab](fsg74-02-ssh-connector-agents-tab.png)
 
 ## 2. Add a configuration on the agent
 
@@ -44,10 +47,12 @@ The text uses placeholders, such as `<agent-name>`. The screenshots keep the exa
 
 3. Click **Save**. The health check runs on the agent. **Configuration** shows **Completed**, and **Health Check** shows **Available**.
 
-   ![SSH configuration on the agent with a passing health check](ssh-configuration-on-agent.png)
+<!-- capture: fsg74-03-ssh-configuration-on-agent -->
+![fsg74-03-ssh-configuration-on-agent](fsg74-03-ssh-configuration-on-agent.png)
 
 ## 3. Build the playbooks
 
+<!-- step: fsg74-02-build-playbooks -->
 The two playbooks below are in [agent-tour-playbooks.yaml](agent-tour-playbooks.yaml). The file describes the playbooks; build them in the designer as shown here.
 
 ### Agent: Host Facts
@@ -55,7 +60,7 @@ The two playbooks below are in [agent-tour-playbooks.yaml](agent-tour-playbooks.
 This playbook runs three read-only commands on the target host.
 
 1. Go to **Automation > Playbooks**. Create a collection, for example `Agent Tour`, and a playbook named `Agent: Host Facts`.
-2. Set the trigger to **Manual**. Set **Trigger Button Label** to `Agent Host Facts`, and choose **Does not require a record input to run**.
+2. Set the trigger to **Manual**. Set **Trigger Button Label** to `Agent Host Facts`. Choose **Does not require a record input to run**, and the **Alerts** module.
 3. Add a **Connector** step for **SSH**, with these values:
 
    | Field | Value |
@@ -73,7 +78,8 @@ This playbook checks whether a TCP port is listening on the target host and writ
 2. Set the trigger to **Manual**. Set **Trigger Button Label** to `Agent Check Port`. Choose **Requires record input to run**, **Run separately for each selected records**, and the **Alerts** module.
 3. Under **User Prompt**, add a text input named `port`.
 
-   ![Manual trigger for the Check Port playbook](playbook-manual-trigger.png)
+<!-- capture: fsg74-04-playbook-manual-trigger -->
+![fsg74-04-playbook-manual-trigger](fsg74-04-playbook-manual-trigger.png)
 
 4. Add an SSH **Connector** step named `Check Port`, with the same **Target**, **Agent**, and configuration as above. Set **Command** to:
 
@@ -87,11 +93,13 @@ This playbook checks whether a TCP port is listening on the target host and writ
    Port {{ vars.input.params.port }} on the agent's SSH target: {{ vars.steps.Check_Port.data | trim }}
    ```
 
-   ![Check Port playbook steps](playbook-check-port-steps.png)
+   <!-- capture: fsg74-06-playbook-check-port-steps -->
+   ![fsg74-06-playbook-check-port-steps](fsg74-06-playbook-check-port-steps.png)
 
 The connector step's **Target** sends the step to the agent:
 
-![Connector step with Target set to Agent](playbook-connector-target-agent.png)
+<!-- capture: fsg74-05-playbook-connector-target-agent -->
+![fsg74-05-playbook-connector-target-agent](fsg74-05-playbook-connector-target-agent.png)
 
 {{% notice note %}}
 Post the comment from a step after the connector step. A step's own **Message** cannot read that step's result, so the comment would be empty.
@@ -99,21 +107,26 @@ Post the comment from a step after the connector step. A step's own **Message** 
 
 ## 4. Run the playbooks
 
-1. Open an alert, click **Execute** at the bottom of the screen, and choose **Agent Check Port**. The menu lists each playbook by its trigger button label.
+<!-- step: fsg74-03-run-and-logs -->
+1. Open an alert, click **Execute** at the bottom of the screen, and choose **Agent Check Port**. The menu lists each playbook by its trigger button label — only playbooks whose trigger takes a record, so Agent Host Facts is not in it.
 
-   ![Execute menu listing the Agent Check Port playbook](alert-execute-playbook-menu.png)
+<!-- capture: fsg74-07-alert-execute-playbook-menu -->
+![fsg74-07-alert-execute-playbook-menu](fsg74-07-alert-execute-playbook-menu.png)
 
 2. Enter a port number, such as `22`, and click **Execute**.
 
-   ![Port input prompt](alert-port-input.png)
+<!-- capture: fsg74-08-alert-port-input -->
+![fsg74-08-alert-port-input](fsg74-08-alert-port-input.png)
 
 3. The alert gets a comment with the result. For example, port `22` returns `listening`. Try a port with no listener, such as `8443`, which returns `closed`.
 
-   ![Alert comments with the Check Port results](alert-playbook-comments.png)
+<!-- capture: fsg74-09-alert-playbook-comments -->
+![fsg74-09-alert-playbook-comments](fsg74-09-alert-playbook-comments.png)
 
 4. To confirm the output came from the agent, open **Playbook Logs**, open the run, and select the **Check Port** step. The output shows the result the agent returned.
 
-   ![Playbook log showing the Check Port output](playbook-log-check-port.png)
+<!-- capture: fsg74-10-playbook-log-check-port -->
+![fsg74-10-playbook-log-check-port](fsg74-10-playbook-log-check-port.png)
 
 ## 5. Run a script with parameters on another host
 
@@ -125,7 +138,8 @@ The **Command** field runs exactly as you write it, through the target's shell. 
 2. Add a second SSH configuration on the agent, as in step 2. Name it `script-host`, and use that host's address and the user you created.
 3. Create a playbook named `Agent: Block IP on Script Host`. Set the **Manual** trigger, **Trigger Button Label** to `Block IP on Script Host`, and the **Alerts** module. Under **User Prompt**, add text inputs named `ip`, `reason` and `ticket`.
 
-   ![Block IP prompt with example values](alert-block-script-input.png)
+<!-- capture: fsg74-11-alert-block-script-input -->
+![fsg74-11-alert-block-script-input](fsg74-11-alert-block-script-input.png)
 
 4. Add a **Connector** step named `Run Script`, with **Target** set to **Agent**, configuration `script-host`, action **Execute remote command**, and this **Command**:
 
@@ -133,7 +147,8 @@ The **Command** field runs exactly as you write it, through the target's shell. 
    /opt/ir/blocklist.py --ip {{ vars.input.params.ip | quote }} --reason {{ vars.input.params.reason | quote }} --ticket {{ vars.input.params.ticket | default('') | quote }}
    ```
 
-   ![Run Script step with quoted parameters](playbook-run-script-command.png)
+   <!-- capture: fsg74-12-playbook-run-script-command -->
+   ![fsg74-12-playbook-run-script-command](fsg74-12-playbook-run-script-command.png)
 
 5. Add a **Set Variable** step named `Parse Result` after it, with a variable named `result`:
 
@@ -147,7 +162,8 @@ Run the playbook from an alert. Enter a reason such as `O'Brien's laptop beaconi
 
 To see the protection work, enter an address that is not an IP, such as `not-an-ip; id`. The step fails. The script rejects the value and exits with code 2, and `id` never runs.
 
-![Run log showing the parsed result](playbook-log-parse-result.png)
+<!-- capture: fsg74-13-playbook-log-parse-result -->
+![fsg74-13-playbook-log-parse-result](fsg74-13-playbook-log-parse-result.png)
 
 The table shows what the `quote` filter changes:
 
