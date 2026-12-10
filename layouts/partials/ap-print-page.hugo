@@ -5,6 +5,17 @@
    (printf `<img ${1}src="%s/${2}` $pageFolder) $contentString }}
 {{ $modifiedContent := replaceRE `<video (.*)src="([^/])`
    (printf `<video ${1}src="%s/${2}` $pageFolder) $modifiedContent }}
+{{/* Links need the same treatment as images, or attachments such as blocklist.py
+     break in this single-page view (they resolve beside their own page, not at
+     the root where this view lives). Mark everything that must not move
+     (anchors, off-site and script links), prefix the rest with the page folder,
+     then unmark. */}}
+{{ $modifiedContent := replaceRE `<a ([^>]*)href="((?:javascript|https?|mailto|tel|data):[^"]*|#[^"]*)"`
+   `<a ${1}href="@@${2}"` $modifiedContent }}
+{{ $modifiedContent := replaceRE `<a ([^>]*)href="([^.@/#][^"]*)"`
+   (printf `<a ${1}href="%s/${2}"` $pageFolder) $modifiedContent }}
+{{ $modifiedContent := replaceRE `<a ([^>]*)href="@@([^"]*)"`
+   `<a ${1}href="${2}"` $modifiedContent }}
 {{ $modifiedContent :=replace $modifiedContent " loading=\"lazy\"" "" }} 
 {{ $modifiedContent :=replaceRE `<details class="(.*)">` `<details class="${1}" open>` $modifiedContent }} 
 {{ $modifiedContent | safeHTML }} 

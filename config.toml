@@ -1,4 +1,10 @@
 baseURL = "/"
+# baseURL must stay "/" and relativeURLs must stay true: the site is served from a
+# subpath (github.io/fortisoc-guide/) and is also built for local previews. With
+# relativeURLs = true every link is emitted relative to its page, so it resolves at
+# any mount point. Overriding baseURL with the deployment URL (as the Pages build
+# once did) makes Hugo's rewriting double the subpath into ./fortisoc-guide/... and
+# breaks every link on directory-style pages.
 canonifyURLs = false
 relativeURLs = true
 languageCode = "en-US"
@@ -15,6 +21,11 @@ title = "FortiSOC Guide"
 [params]
 # Author of the site, will be used in meta information
 author.name = "Fortinet"
+
+# Where the site is actually served from. baseURL above stays "/" (see the comment
+# there); this param is only used for URLs that must be absolute no matter where
+# the files are mounted: RSS and sitemap URLs, og:url and hreflang alternates.
+deployedBaseURL = "https://ftnt-dspille.github.io/fortisoc-guide"
 
 # Select a color theme.
 themeVariant = "Workshop"

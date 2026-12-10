@@ -1,0 +1,31 @@
+{{- $to := .to }}
+{{- $abs := .abs }}
+{{- $basename := .basename }}
+{{- $link := "" }}
+{{- if isset . "link" }}
+	{{- $link = .link }}
+{{- else if not $to }}
+{{- else if $abs }}
+	{{- $link = $to.Permalink }}
+	{{- /* Site override: baseURL is "/" (page-relative links, see config.toml), so a
+	    "Permalink" is only root-relative (/index.html). Anything that asks for an
+	    absolute URL - feeds, the sitemap, og:url, hreflang alternates - would emit
+	    host-root URLs that 404 under the /fortisoc-guide/ deployment. Prefix the
+	    deployment base from params.deployedBaseURL. */}}
+	{{- $dep := "" }}
+	{{- with site.Params.deployedBaseURL }}
+		{{- $dep = strings.TrimSuffix "/" (printf "%s" .) }}
+	{{- end }}
+	{{- if and $dep (strings.HasPrefix $link "/") }}
+		{{- $link = printf "%s%s" $dep $link }}
+	{{- end }}
+{{- else }}
+	{{- $link = $to.RelPermalink }}
+{{- end }}
+{{- if not $basename }}
+	{{- $basename = "index" }}
+{{- end }}
+{{- if and (ne site.Params.disableExplicitIndexURLs true) (eq (substr $link -1) "/") }}
+	{{- $link = printf "%s%s.html" $link $basename }}
+{{- end }}
+{{- $link }}
