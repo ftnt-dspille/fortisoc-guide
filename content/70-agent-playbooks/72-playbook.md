@@ -38,6 +38,7 @@ Your tenant can contain playbooks, indicators and agents from other users. Inclu
 
 ## Part 1: Create the playbook
 
+<!-- step: fsg72-build-block-playbook -->
 ### Create a collection and playbook
 
 1. Go to **Automation > Playbooks**.
@@ -55,6 +56,7 @@ Your tenant can contain playbooks, indicators and agents from other users. Inclu
    | Select module | **Indicators** |
    | Execution behaviour | **Requires record input to run**, run separately for each selected record |
 
+   <!-- capture: fsg72-01-trigger-manual-start alt="Manual trigger configured on the Indicators module" -->
    ![Manual trigger configured on the Indicators module](fsg72-01-trigger-manual-start.png)
 
 2. Click **Save**. The designer opens with a **Start** step.
@@ -77,10 +79,12 @@ Your tenant can contain playbooks, indicators and agents from other users. Inclu
    | Time to Live | `1 Hour` |
    | VDOM | Leave blank |
 
+   <!-- capture: fsg72-02-block-on-fortigate-step alt="Block On FortiGate step with Target set to Agent" -->
    ![Block On FortiGate step with Target set to Agent](fsg72-02-block-on-fortigate-step.png)
 
 4. Click **Save** on the step, then click **Save Playbook** at the top right. The canvas now shows **Start** connected to **Block On FortiGate**.
 
+   <!-- capture: fsg72-04-canvas-block-connected alt="The canvas with Start connected to Block On FortiGate" -->
    ![The canvas with Start connected to Block On FortiGate](fsg72-04-canvas-block-connected.png)
 
 {{% notice tip %}}
@@ -108,10 +112,12 @@ A block call that returns success does not prove the block exists. Ask the devic
    | Action | **Get Blocked IP Addresses** |
    | Block Method | **Quarantine Based** |
 
+   <!-- capture: fsg72-05-verify-on-device-step alt="Verify On Device step with Target set to Agent" -->
    ![Verify On Device step with Target set to Agent](fsg72-05-verify-on-device-step.png)
 
 3. Click **Save** on the step, then click **Save Playbook** at the top right. The canvas shows the whole chain, **Start** through **Verify On Device**.
 
+   <!-- capture: fsg72-06-canvas-chain alt="The finished playbook chain on the canvas" -->
    ![The finished playbook chain on the canvas](fsg72-06-canvas-chain.png)
 
 4. Make sure the playbook is **Active** in your collection's list.
@@ -132,6 +138,7 @@ Use **Get Blocked IP Addresses** for the read-back. **Get Quarantine Hosts** rea
    | Value | A documentation address, such as `203.0.113.10` |
    | Type | **IP Address** |
 
+   <!-- capture: fsg72-03-create-indicator alt="New indicator with a documentation IP address" -->
    ![New indicator with a documentation IP address](fsg72-03-create-indicator.png)
 
 3. Click **Save**.

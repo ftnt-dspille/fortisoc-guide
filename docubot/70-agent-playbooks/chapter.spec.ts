@@ -5,6 +5,9 @@
 //
 // Scratch: the step creates its own collection, playbook and indicator and tags them; the run's
 // teardown deletes all three and verifies they are gone. Nothing else on the tenant is touched.
+// The names carry the run id (ctx.scratch.name), so two runs against the tenant never collide on
+// a duplicate-name 409 — and never land on a same-named standing object; ctx.shownAs shows every
+// picture the page's plain placeholder name, so the run tag stays out of the prose's pictures.
 // The Indicators module does not dedupe values and the tenant already holds an older row for this
 // documentation address, so every run adds one more row with the same value; the read-back tracks
 // the row THIS run saved (newest first) and teardown removes exactly that one.
@@ -14,15 +17,15 @@
 // placeholder example uses in every picture, so neither a picture nor a tracked file carries the
 // real ones.
 //
-// Before a run, sign in once in the kept-open window (docubot kit: make forticloud-signin T=<this repo> DEVICE=fsoc)
-// and leave the tenant tab open. Run: make chapter T=<this repo> CH=70-agent-playbooks
+// Run: make chapter T=<this repo> CH=70-agent-playbooks — with FortiCloud sign-in credentials in the
+// environment (with-forticloud) the run signs in to the tenant by itself in its own browser; without
+// them, sign in once in the kept-open window (docubot kit: make forticloud-signin T=<this repo> DEVICE=fsoc)
+// and leave the tenant tab open.
 import { chapter } from 'docubot';
 import { fortisoc, fortisoarPolicy, fsocPages } from 'docubot/products/fortisoc';
 
 /** The page's `<your-name>` placeholder: every object this chapter creates carries it. */
 const IDENT = 'fsg';
-const COLLECTION = `${IDENT} playbooks`;
-const PLAYBOOK = `Agent Block IP - ${IDENT}`;
 const IP = '203.0.113.11';
 
 export default chapter('70-agent-playbooks', {
@@ -41,14 +44,21 @@ export default chapter('70-agent-playbooks', {
       await fsoc.viewport(1600, 900);
       await fsoc.reloadAppRoot();
 
+      // Run-tagged names, shown as the page's plain placeholder names in every picture: two runs
+      // (and a run against a same-named standing object) never collide on a duplicate-name 409.
+      const collection = ctx.scratch.name(`${IDENT} playbooks`);
+      const playbook = ctx.scratch.name(`Agent Block IP - ${IDENT}`);
+      ctx.shownAs(collection, `${IDENT} playbooks`);
+      ctx.shownAs(playbook, `Agent Block IP - ${IDENT}`);
+
       // Part 1: collection, playbook, manual trigger. The trigger picture is taken with the form
       // filled but unsaved — the moment the prose tells the reader to check their own screen.
-      await ctx.scratch.create('collections', COLLECTION, () => fsoc.ui.playbooks.createCollection(COLLECTION));
+      await ctx.scratch.create('collections', collection, () => fsoc.ui.playbooks.createCollection(collection));
       const pb = await fsoc.ui.designer.buildManualTriggerPlaybook({
-        name: PLAYBOOK,
+        name: playbook,
         module: 'Indicators',
-        title: PLAYBOOK,
-        collection: COLLECTION,
+        title: playbook,
+        collection,
         execution: 'requires-record',
         runMode: 'separately',
         // Tracked the moment the record exists: a failure later in the build still tears it down.
