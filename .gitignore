@@ -4,5 +4,6 @@ resources/
 *.DS_Store
 .hugo_build.lock
 .docubot/
+.docubot-fingerprints.json
 docubot/labconfig.local.yaml
 docs/plans/
