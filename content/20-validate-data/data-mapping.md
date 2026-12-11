@@ -202,7 +202,7 @@ High Severity Inbound Permitted IPS Exploit FortiGate-ips-signature-15995 from 2
 1. On **Alert Details**, read the incident values FortiSIEM sent: source, target, reporting device and **Incident Details**.
 
 <!-- capture: fsg20-11-ips-incident-details -->
-![fsg20-11-ips-incident-details](fsg20-11-ips-incident-details.png)
+![The IPS alert Alert Details tab scrolled to the incident values: source, target, reporting device, times and an empty Incident Details placeholder](fsg20-11-ips-incident-details.png)
 
 The incident has the rule (`PH_RULE_HIGH_SEV_SEC_IPS_IN_PERMIT`) and the attack, but no firewall action. Further down, **Incident Details** shows an empty placeholder (`java.util.HashMap`) instead of the details.
 
@@ -212,13 +212,13 @@ The action is in the raw FortiGate events that triggered the incident. The **>> 
 1. Select **Related Evidence** and scroll right to **Event Action**: **0 (Permit)** is FortiSIEM's verdict that the traffic was allowed.
 
 <!-- capture: fsg20-12-ips-evidence-event-action -->
-![fsg20-12-ips-evidence-event-action](fsg20-12-ips-evidence-event-action.png)
+![Related Evidence scrolled to Event Action, showing 0 (Permit) for each event](fsg20-12-ips-evidence-event-action.png)
 
 <!-- step: fsg20-13-ips-evidence-firewall-action -->
 1. Scroll further to **Firewall Action**: **detected** is the FortiGate IPS status (`detected`, `dropped` or `reset`).
 
 <!-- capture: fsg20-13-ips-evidence-firewall-action -->
-![fsg20-13-ips-evidence-firewall-action](fsg20-13-ips-evidence-firewall-action.png)
+![Related Evidence scrolled to Firewall Action, showing detected](fsg20-13-ips-evidence-firewall-action.png)
 
 In the playbook these events are `vars.fetch_event`, and each event's values are under `attributes`, for example `attributes."Event Action"`.
 
@@ -258,7 +258,7 @@ It adds a **Utilities - Playbook Admin** collection with one playbook. Run it fr
    It takes the verdict from each event's **Event Action** (`0 (Permit)` becomes `Permit`), adds the **Firewall Action** in brackets, and keeps the alert's current value when no events came back.
 
 <!-- capture: fsg20-17-update-record-threat-action -->
-![fsg20-17-update-record-threat-action](fsg20-17-update-record-threat-action.png)
+![The events playbook Update Record step with the Threat Action Jinja](fsg20-17-update-record-threat-action.png)
 
 1. Select **Save** and then **Save Playbook**.
 
@@ -270,13 +270,13 @@ The events arrive a moment after the alert. To show an action right away, also s
 1. Open the **FortiSIEM > Ingest** playbook in the same collection.
 
 <!-- capture: fsg20-14-ingest-canvas -->
-![fsg20-14-ingest-canvas](fsg20-14-ingest-canvas.png)
+![The FortiSIEM > Ingest playbook canvas with its Create Record step](fsg20-14-ingest-canvas.png)
 
 <!-- step: fsg20-15-create-record-update-list -->
 1. Open the **Create Record** step. Under **Uniqueness conflict settings**, the step is set to **Selectively update some fields of the existing record**: when FortiSIEM sends an incident again, only the fields in that list change on the existing alert. Add **Threat Action** (and **Threat Name**, see below) to the list, or the field only appears on alerts created after your change.
 
 <!-- capture: fsg20-15-create-record-update-list -->
-![fsg20-15-create-record-update-list](fsg20-15-create-record-update-list.png)
+![The Create Record step set to Selectively update some fields, with Threat Action and Threat Name in the list](fsg20-15-create-record-update-list.png)
 
 <!-- step: fsg20-16-create-record-threat-jinja -->
 1. In **Fields**, search for `Threat`, and set **Threat Action** to:
@@ -289,7 +289,7 @@ The events arrive a moment after the alert. To show an action right away, also s
    ```
 
 <!-- capture: fsg20-16-create-record-threat-jinja -->
-![fsg20-16-create-record-threat-jinja](fsg20-16-create-record-threat-jinja.png)
+![The Create Record fields filtered to Threat, showing the Threat Action and Threat Name Jinja](fsg20-16-create-record-threat-jinja.png)
 
 1. Select **Save** and then **Save Playbook**.
 
@@ -307,7 +307,7 @@ Wait for the next ingestion run (the schedule is on **Automation** > **Data Inge
 1. On **Alert Details**, scroll to **Threat Action** and **Threat Name**.
 
 <!-- capture: fsg20-18-alert-threat-action -->
-![fsg20-18-alert-threat-action](fsg20-18-alert-threat-action.png)
+![The alert showing Threat Action Permit (detected) and Threat Name MS.DCERPC.netAPI32.Buffer.Overflow](fsg20-18-alert-threat-action.png)
 
 Other alerts get their own values, for example **Deny (dropped)** for a blocked IPS exploit and **Permit (close)** for an allowed session.
 
@@ -318,13 +318,13 @@ Other alerts get their own values, for example **Deny (dropped)** for a blocked 
 1. Select the grid menu (**≡**) at the top right of the list, scroll to **Threat Action** and select it.
 
 <!-- capture: fsg20-19-alert-grid-menu -->
-![fsg20-19-alert-grid-menu](fsg20-19-alert-grid-menu.png)
+![The alert list grid menu with Threat Action selected](fsg20-19-alert-grid-menu.png)
 
 <!-- step: fsg20-20-alert-list-threat-action -->
 1. Filter **Name** by `Permitted IPS Exploit` and scroll right: the **Threat Action** column shows each alert's action at a glance, without opening the alerts.
 
 <!-- capture: fsg20-20-alert-list-threat-action -->
-![fsg20-20-alert-list-threat-action](fsg20-20-alert-list-threat-action.png)
+![The alert list filtered to Permitted IPS Exploit alerts with the Threat Action column](fsg20-20-alert-list-threat-action.png)
 
 ## 7. See it yourself
 

@@ -82,7 +82,8 @@ export default chapter('20-validate-data', {
     'fsg20-11-ips-incident-details': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID, 'Alert Details');
-      await fsoc.shot('fsg20-11-ips-incident-details', { expect: ['Incident Details'] });
+      await fsocPages.scrollAlertToText(fsoc, 'Incident Source');
+      await fsoc.shot('fsg20-11-ips-incident-details', { expect: ['Incident Source', 'Incident Details'] });
     },
     'fsg20-12-ips-evidence-event-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
