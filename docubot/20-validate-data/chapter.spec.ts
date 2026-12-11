@@ -89,55 +89,55 @@ export default chapter('20-validate-data', {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID);
       await fsocPages.showEvidenceColumn(fsoc, 'Event Action');
-      await fsoc.shot('fsg20-12-ips-evidence-event-action', { expect: ['Permit'] });
+      await fsoc.shot('fsg20-12-ips-evidence-event-action', { expect: ['Event Action', '0 (Permit)'] });
     },
     'fsg20-13-ips-evidence-firewall-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID);
       await fsocPages.showEvidenceColumn(fsoc, 'Firewall Action');
-      await fsoc.shot('fsg20-13-ips-evidence-firewall-action', { expect: ['detected'] });
+      await fsoc.shot('fsg20-13-ips-evidence-firewall-action', { expect: ['Firewall Action', 'detected'] });
     },
     'fsg20-14-ingest-canvas': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST);
-      await fsoc.shot('fsg20-14-ingest-canvas', { expect: ['Create Record'] });
+      await fsoc.shot('fsg20-14-ingest-canvas', { expect: ['FortiSIEM > Ingest', 'Create Record'] });
     },
     'fsg20-15-create-record-update-list': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record');
-      await fsoc.shot('fsg20-15-create-record-update-list', { expect: ['Selectively update'] });
+      await fsoc.shot('fsg20-15-create-record-update-list', { expect: ['Selectively update', 'Threat Name'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
     'fsg20-16-create-record-threat-jinja': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record', 'Threat');
-      await fsoc.shot('fsg20-16-create-record-threat-jinja', { expect: ['Threat Action'] });
+      await fsoc.shot('fsg20-16-create-record-threat-jinja', { expect: ['vars.item.eventType', 'toDict'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
     'fsg20-17-update-record-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_EVENTS, 'Update Record', 'Threat');
-      await fsoc.shot('fsg20-17-update-record-threat-action', { expect: ['Threat Action'] });
+      await fsoc.shot('fsg20-17-update-record-threat-action', { expect: ['Update Record', 'namespace(acts'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
     'fsg20-18-alert-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID, 'Alert Details');
       await fsocPages.scrollAlertToField(fsoc, 'Threat Action');
-      await fsoc.shot('fsg20-18-alert-threat-action', { expect: ['Threat Action'] });
+      await fsoc.shot('fsg20-18-alert-threat-action', { expect: ['Threat Action', '(detected)', 'MS.DCERPC'] });
     },
     'fsg20-19-alert-grid-menu': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertList(fsoc);
       await fsocPages.openAlertGridMenuAt(fsoc, 'Threat Action');
-      await fsoc.shot('fsg20-19-alert-grid-menu', { expect: ['Threat Action'] });
+      await fsoc.shot('fsg20-19-alert-grid-menu', { expect: ['Reporting Device Name', 'Threat Action'] });
     },
     'fsg20-20-alert-list-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertList(fsoc);
       await fsocPages.filterAlertsByText(fsoc, 'name', 'Permitted IPS Exploit');
       await fsocPages.showAlertColumn(fsoc, 'Threat Action');
-      await fsoc.shot('fsg20-20-alert-list-threat-action', { expect: ['Threat Action'] });
+      await fsoc.shot('fsg20-20-alert-list-threat-action', { expect: ['IPS Exploit', 'Permit (det'] });
     },
   },
 });
