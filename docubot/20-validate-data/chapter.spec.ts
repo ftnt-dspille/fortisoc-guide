@@ -9,6 +9,13 @@ import { fortisoc, fortisoarPolicy, fsocPages } from 'docubot/products/fortisoc'
 /** The collector the guide filters the CMDB by: the one the tenant's devices report through. */
 const COLLECTOR = 'xperts_collector';
 
+/** Data mapping page: the FortiSIEM ingestion collection, its playbooks and the IPS alert from the investigation chapter. */
+const FSM_COLLECTION = 'Fortinet FortiSIEM 6.0.0 TestIngestion(6740d9bd-e3a8-4bf6-968b-9280addbbfa1)';
+const FSM_INGEST = 'FortiSIEM > Ingest';
+const FSM_EVENTS = '>> FortiSIEM > Fetch Associated events for Incident';
+/** An IPS alert whose indicators are extracted (an alert still in state New shows a permanent loading banner). */
+const IPS_ALERT_UUID = 'f1073add-cf46-436a-9e8e-0c355eea3c29';
+
 export default chapter('20-validate-data', {
   devices: ['fsoc'],
   policy: fortisoarPolicy,
@@ -69,8 +76,67 @@ export default chapter('20-validate-data', {
     'fsg20-09-alert-detail': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       const a = await fsocPages.liveAlert(fsoc, 'Excessive End User Mail');
-      await fsocPages.openAlertById(fsoc, a.uuid, 'Alert Details');
+      await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID, 'Alert Details');
       await fsoc.shot('fsg20-09-alert-detail');
+    },
+    'fsg20-11-ips-incident-details': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID, 'Alert Details');
+      await fsoc.shot('fsg20-11-ips-incident-details', { expect: ['Incident Details'] });
+    },
+    'fsg20-12-ips-evidence-event-action': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID);
+      await fsocPages.showEvidenceColumn(fsoc, 'Event Action');
+      await fsoc.shot('fsg20-12-ips-evidence-event-action', { expect: ['Permit'] });
+    },
+    'fsg20-13-ips-evidence-firewall-action': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID);
+      await fsocPages.showEvidenceColumn(fsoc, 'Firewall Action');
+      await fsoc.shot('fsg20-13-ips-evidence-firewall-action', { expect: ['detected'] });
+    },
+    'fsg20-14-ingest-canvas': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST);
+      await fsoc.shot('fsg20-14-ingest-canvas', { expect: ['Create Record'] });
+    },
+    'fsg20-15-create-record-update-list': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record');
+      await fsoc.shot('fsg20-15-create-record-update-list', { expect: ['Selectively update'] });
+      await fsocPages.leaveDesignerUnsaved(fsoc);
+    },
+    'fsg20-16-create-record-threat-jinja': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record', 'Threat');
+      await fsoc.shot('fsg20-16-create-record-threat-jinja', { expect: ['Threat Action'] });
+      await fsocPages.leaveDesignerUnsaved(fsoc);
+    },
+    'fsg20-17-update-record-threat-action': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_EVENTS, 'Update Record', 'Threat');
+      await fsoc.shot('fsg20-17-update-record-threat-action', { expect: ['Threat Action'] });
+      await fsocPages.leaveDesignerUnsaved(fsoc);
+    },
+    'fsg20-18-alert-threat-action': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID, 'Alert Details');
+      await fsocPages.scrollAlertToField(fsoc, 'Threat Action');
+      await fsoc.shot('fsg20-18-alert-threat-action', { expect: ['Threat Action'] });
+    },
+    'fsg20-19-alert-grid-menu': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openAlertList(fsoc);
+      await fsocPages.openAlertGridMenuAt(fsoc, 'Threat Action');
+      await fsoc.shot('fsg20-19-alert-grid-menu', { expect: ['Threat Action'] });
+    },
+    'fsg20-20-alert-list-threat-action': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openAlertList(fsoc);
+      await fsocPages.filterAlertsByText(fsoc, 'name', 'Permitted IPS Exploit');
+      await fsocPages.showAlertColumn(fsoc, 'Threat Action');
+      await fsoc.shot('fsg20-20-alert-list-threat-action', { expect: ['Threat Action'] });
     },
   },
 });

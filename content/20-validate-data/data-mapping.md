@@ -189,75 +189,142 @@ Source: a FortiAnalyzer end user, as `vars.item.sourceData`.
 
 ## 6. Map an extra field: the firewall action
 
-The mappings above cover the common fields, but sooner or later you want one more value on the alert. This walk-through adds the firewall action of an IPS alert to the **Threat Action** field, using an IPS alert like the one in the investigation chapter:
+The mappings above cover the common fields, but sooner or later you want one more value on the alert. This walk-through adds the firewall action of an IPS alert to the **Threat Action** field, and shows it as a column in the alert list. It uses an IPS alert of the same kind as the one in the investigation chapter:
 
 ```text
-High Severity Inbound Permitted IPS Exploit FortiGate-ips-signature-39577 from 85.243.247.32 to 10.10.100.27
+High Severity Inbound Permitted IPS Exploit FortiGate-ips-signature-15995 from 202.138.247.143 to 192.168.22.10
 ```
 
 ### Step 1: Find the value in the source data
 
-Open the alert and look at **Source Data**. The FortiSIEM incident carries the rule and the attack, but no action:
+1. Go to **Cases & Alerts** > **Alerts** > **Alert List** and open the IPS alert.
+<!-- step: fsg20-11-ips-incident-details -->
+1. On **Alert Details**, read the incident values FortiSIEM sent: source, target, reporting device and **Incident Details**.
 
-| Incident value | Example |
-|---|---|
-| `eventType` | PH_RULE_HIGH_SEV_SEC_IPS_IN_PERMIT |
-| `incidentDetail` | {"attackName":"MS.SChannel.SSL.Packets.Handling.Code.Execution","ipsSignatureId":39577} |
+<!-- capture: fsg20-11-ips-incident-details -->
+![fsg20-11-ips-incident-details](fsg20-11-ips-incident-details.png)
 
-The action is in the raw FortiGate events that triggered the incident. The **>> FortiSIEM > Fetch Associated events for Incident** playbook fetches them for every new alert, into `vars.fetch_event`:
+The incident has the rule (`PH_RULE_HIGH_SEV_SEC_IPS_IN_PERMIT`) and the attack, but no firewall action. Further down, **Incident Details** shows an empty placeholder (`java.util.HashMap`) instead of the details.
 
-| Event attribute | Example | Meaning |
-|---|---|---|
-| `attributes."Event Action"` | 0 (Permit) | FortiSIEM's verdict: the traffic was allowed |
-| `attributes."Firewall Action"` | detected | FortiGate's IPS status (`detected`, `dropped`, `reset`) |
+The action is in the raw FortiGate events that triggered the incident. The **>> FortiSIEM > Fetch Associated events for Incident** playbook fetches them for every new alert, and they show on the alert's **Related Evidence** tab.
 
-{{% notice tip %}}
-Not sure whether a value is in the incident or only in its events? In FortiSIEM, open the incident and look at its triggering events: anything shown there is in `vars.fetch_event`.
-{{% /notice %}}
+<!-- step: fsg20-12-ips-evidence-event-action -->
+1. Select **Related Evidence** and scroll right to **Event Action**: **0 (Permit)** is FortiSIEM's verdict that the traffic was allowed.
+
+<!-- capture: fsg20-12-ips-evidence-event-action -->
+![fsg20-12-ips-evidence-event-action](fsg20-12-ips-evidence-event-action.png)
+
+<!-- step: fsg20-13-ips-evidence-firewall-action -->
+1. Scroll further to **Firewall Action**: **detected** is the FortiGate IPS status (`detected`, `dropped` or `reset`).
+
+<!-- capture: fsg20-13-ips-evidence-firewall-action -->
+![fsg20-13-ips-evidence-firewall-action](fsg20-13-ips-evidence-firewall-action.png)
+
+In the playbook these events are `vars.fetch_event`, and each event's values are under `attributes`, for example `attributes."Event Action"`.
 
 ### Step 2: Pick the FortiSOC field
 
-Check whether the alert module already has a field for the value. Here it does: **Threat Action** (`threatAction`), a text field. If none fits, add a field to the Alerts module in **Settings > Modules** first.
+Check whether the alert module already has a field for the value. Here it does: **Threat Action** (`threatAction`), a text field. If none fits, add a field to the Alerts module in **Settings** > **Modules** first.
 
-### Step 3: Write the Jinja
-
-The events are only available after the alert exists, so the mapping goes in the **Update Record** step of **>> FortiSIEM > Fetch Associated events for Incident**, which runs for every new alert. Add `threatAction` to that step's fields with this Jinja:
-
-```jinja
-{%- set ns = namespace(acts=[], fw=[]) -%}
-{%- for e in (vars.fetch_event or []) -%}
-  {%- set ea = (e.attributes or {}).get('Event Action') -%}
-  {%- set fa = (e.attributes or {}).get('Firewall Action') -%}
-  {%- if ea -%}{%- set ns.acts = ns.acts + [ea.split('(')[-1].rstrip(')')] -%}{%- endif -%}
-  {%- if fa -%}{%- set ns.fw = ns.fw + [fa] -%}{%- endif -%}
-{%- endfor -%}
-{%- set val = (ns.acts | unique | join(', ')) ~ (' (' ~ (ns.fw | unique | join(', ')) ~ ')' if ns.fw else '') -%}
-{{ val if val else vars.incidentdata.threatAction }}
-```
-
-It takes the verdict from each event's **Event Action** (`0 (Permit)` becomes `Permit`), adds the FortiGate **Firewall Action** in brackets, and keeps the alert's current value when no events came back.
-
-Result: **Permit (detected)**
-
-Other alerts get their own values, for example **Deny (dropped)** for a blocked IPS exploit, **Deny (deny)** for denied traffic and **Permit (close)** for an allowed session.
+### Step 3: Set the field when the events arrive
 
 {{% notice note %}}
-Solution pack playbooks are locked. Unlock the ingestion collection before you edit it, and keep a copy of the step's original value so you can put it back.
+Solution pack playbooks are locked. Unlock the ingestion collection before you edit it, and keep a copy of each step's original value so you can put it back.
 {{% /notice %}}
 
-To unlock a whole collection at once, import this playbook in **Automation > Playbooks** with **Import**:
+To unlock a whole collection at once, import this playbook in **Automation** > **Playbooks** with **Import**:
 
 {{< download "../downloads/unlock-playbooks-in-collection.json" >}}Unlock all playbooks in collections{{< /download >}}
 
-It adds a **Utilities - Playbook Admin** collection with one playbook. Run it from the **Execute** menu of the **Alerts** list (no alert needs to be selected), and enter part of the collection name, for example `FortiSIEM 6.0.0`. It sets every locked playbook in the collections whose name contains that text to editable.
+It adds a **Utilities - Playbook Admin** collection with one playbook. Run it from the **Execute** menu of the **Alerts** list, and enter part of the collection name, for example `FortiSIEM 6.0.0`. It sets every locked playbook in the collections whose name contains that text to editable.
 
-### Step 4: Test before you save
+1. Go to **Automation** > **Playbooks**, open the FortiSIEM ingestion collection and the **>> FortiSIEM > Fetch Associated events for Incident** playbook.
+1. Open its **Update Record** step.
+<!-- step: fsg20-17-update-record-threat-action -->
+1. In **Fields**, search for `Threat`, and set **Threat Action** to:
 
-In the step editor, open the Jinja editor, paste a copy of the alert's **Source Data** (or the fetched events) as the input, and render your expression. Fix it until the output is the value you expect.
+   ```jinja
+   {%- set ns = namespace(acts=[], fw=[]) -%}
+   {%- for e in (vars.fetch_event or []) -%}
+     {%- set ea = (e.attributes or {}).get('Event Action') -%}
+     {%- set fa = (e.attributes or {}).get('Firewall Action') -%}
+     {%- if ea -%}{%- set ns.acts = ns.acts + [ea.split('(')[-1].rstrip(')')] -%}{%- endif -%}
+     {%- if fa -%}{%- set ns.fw = ns.fw + [fa] -%}{%- endif -%}
+   {%- endfor -%}
+   {%- set val = (ns.acts | unique | join(', ')) ~ (' (' ~ (ns.fw | unique | join(', ')) ~ ')' if ns.fw else '') -%}
+   {{ val if val else vars.incidentdata.threatAction }}
+   ```
+
+   It takes the verdict from each event's **Event Action** (`0 (Permit)` becomes `Permit`), adds the **Firewall Action** in brackets, and keeps the alert's current value when no events came back.
+
+<!-- capture: fsg20-17-update-record-threat-action -->
+![fsg20-17-update-record-threat-action](fsg20-17-update-record-threat-action.png)
+
+1. Select **Save** and then **Save Playbook**.
+
+### Step 4: Set a first value at ingest
+
+The events arrive a moment after the alert. To show an action right away, also set the field in **FortiSIEM > Ingest**, from the rule name.
+
+<!-- step: fsg20-14-ingest-canvas -->
+1. Open the **FortiSIEM > Ingest** playbook in the same collection.
+
+<!-- capture: fsg20-14-ingest-canvas -->
+![fsg20-14-ingest-canvas](fsg20-14-ingest-canvas.png)
+
+<!-- step: fsg20-15-create-record-update-list -->
+1. Open the **Create Record** step. Under **Uniqueness conflict settings**, the step is set to **Selectively update some fields of the existing record**: when FortiSIEM sends an incident again, only the fields in that list change on the existing alert. Add **Threat Action** (and **Threat Name**, see below) to the list, or the field only appears on alerts created after your change.
+
+<!-- capture: fsg20-15-create-record-update-list -->
+![fsg20-15-create-record-update-list](fsg20-15-create-record-update-list.png)
+
+<!-- step: fsg20-16-create-record-threat-jinja -->
+1. In **Fields**, search for `Threat`, and set **Threat Action** to:
+
+   ```jinja
+   {%- set et = (vars.item.eventType or '') | upper -%}
+   {%- if 'PERMIT' in et -%}Permit
+   {%- elif 'BLOCK' in et or 'DENY' in et or 'DROP' in et -%}Block
+   {%- else -%}{{ None }}{%- endif -%}
+   ```
+
+<!-- capture: fsg20-16-create-record-threat-jinja -->
+![fsg20-16-create-record-threat-jinja](fsg20-16-create-record-threat-jinja.png)
+
+1. Select **Save** and then **Save Playbook**.
+
+{{% notice tip %}}
+The same check found a bug: **Threat Name** was empty on these alerts. Its Jinja read `incidentDetailJson`, the empty placeholder from Step 1, instead of `incidentDetail`. Set **Threat Name** in the same step to read the attack name straight from `incidentDetail`:
+
+`{%- set d = (vars.item.incidentDetail | toDict) if vars.item.incidentDetail else {} -%}{{ d.attackName | default(None, true) }}`
+{{% /notice %}}
 
 ### Step 5: Verify on an alert
 
-Wait for ingestion to pull the next FortiSIEM incidents. Open the IPS alert: **Threat Action** shows **Permit (detected)**.
+Wait for the next ingestion run (the schedule is on **Automation** > **Data Ingestion**), then open the IPS alert again.
+
+<!-- step: fsg20-18-alert-threat-action -->
+1. On **Alert Details**, scroll to **Threat Action** and **Threat Name**.
+
+<!-- capture: fsg20-18-alert-threat-action -->
+![fsg20-18-alert-threat-action](fsg20-18-alert-threat-action.png)
+
+Other alerts get their own values, for example **Deny (dropped)** for a blocked IPS exploit and **Permit (close)** for an allowed session.
+
+### Step 6: Show the field as a column in the alert list
+
+1. Go to **Cases & Alerts** > **Alerts** > **Alert List**.
+<!-- step: fsg20-19-alert-grid-menu -->
+1. Select the grid menu (**≡**) at the top right of the list, scroll to **Threat Action** and select it.
+
+<!-- capture: fsg20-19-alert-grid-menu -->
+![fsg20-19-alert-grid-menu](fsg20-19-alert-grid-menu.png)
+
+<!-- step: fsg20-20-alert-list-threat-action -->
+1. Filter **Name** by `Permitted IPS Exploit` and scroll right: the **Threat Action** column shows each alert's action at a glance, without opening the alerts.
+
+<!-- capture: fsg20-20-alert-list-threat-action -->
+![fsg20-20-alert-list-threat-action](fsg20-20-alert-list-threat-action.png)
 
 ## 7. See it yourself
 
