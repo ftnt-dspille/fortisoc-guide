@@ -1,8 +1,10 @@
 // Validate data: FortiSIEM collector health and CMDB, the Search report list, FortiAnalyzer devices and logs, the
-// FortiSOAR connector and ingestion screens, and an alert from live replay data. Read-only: nothing is created.
+// FortiSOAR connector and ingestion screens, and an alert from live replay data. Nothing is created; fsg20-24 runs the
+// unlock playbook, which only marks the FortiSIEM ingestion playbooks editable (they already are on this tenant).
 //
 // Before a run, sign in once in the kept-open window (docubot kit: make forticloud-signin T=<this repo> DEVICE=fsoc)
 // and leave the tenant tab open. Run: make chapter T=<this repo> CH=20-validate-data
+import * as path from 'node:path';
 import { chapter } from 'docubot';
 import { fortisoc, fortisoarPolicy, fsocPages } from 'docubot/products/fortisoc';
 
@@ -14,6 +16,8 @@ const FSM_COLLECTION = 'Fortinet FortiSIEM 6.0.0 TestIngestion(6740d9bd-e3a8-4bf
 const FSM_INGEST = 'FortiSIEM > Ingest';
 const FSM_EVENTS = '>> FortiSIEM > Fetch Associated events for Incident';
 /** An IPS alert whose indicators are extracted (an alert still in state New shows a permanent loading banner). */
+/** The unlock playbook the page offers for download. */
+const UNLOCK_FILE = path.resolve(__dirname, '../../static/downloads/unlock-playbooks-in-collection.json');
 const IPS_ALERT_UUID = 'f1073add-cf46-436a-9e8e-0c355eea3c29';
 
 export default chapter('20-validate-data', {
@@ -113,6 +117,40 @@ export default chapter('20-validate-data', {
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record', 'Threat');
       await fsoc.shot('fsg20-16-create-record-threat-jinja', { expect: ['vars.item.eventType', 'toDict'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
+    },
+    'fsg20-21-import-unlock-playbook': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.choosePlaybookImport(fsoc, UNLOCK_FILE);
+      await fsoc.shot('fsg20-21-import-unlock-playbook', { expect: ['Import Collections', 'Utilities - Playbook Admin'] });
+      await fsocPages.cancelPlaybookImport(fsoc);   // already imported on this tenant; the reader selects Import
+    },
+    'fsg20-22-unlock-collection': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.findCollection(fsoc, 'Utilities - Playbook Admin', { open: /Utilities - Playbook Admin \(1\)/ });
+      await fsoc.shot('fsg20-22-unlock-collection', { expect: ['Utilities - Playbook Admin', 'Unlock all playbooks'] });
+    },
+    'fsg20-23-execute-unlock': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock all playbooks in collections/);
+      await fsoc.shot('fsg20-23-execute-unlock', { expect: ['Unlock all playbooks in collections', 'Utilities - Playbook Admin'] });
+    },
+    'fsg20-24-unlock-input': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock all playbooks in collections/);
+      await fsocPages.openExecuteForm(fsoc, /Unlock all playbooks in collections/);
+      await fsocPages.fillExecuteInput(fsoc, 'solutionPackName', 'FortiSIEM 6.0.0');
+      await fsoc.shot('fsg20-24-unlock-input', { expect: ['Collection name (contains)', 'FortiSIEM 6.0.0'] });
+      await fsocPages.submitExecuteForm(fsoc);
+    },
+    'fsg20-25-find-ingestion-collection': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.findCollection(fsoc, 'FortiSIEM 6.0.0', { includeSystem: true });
+      await fsoc.shot('fsg20-25-find-ingestion-collection', { expect: ['Include System Collections', 'TestIngestion'] });
+    },
+    'fsg20-26-ingestion-collection-open': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.findCollection(fsoc, 'FortiSIEM 6.0.0', { includeSystem: true, open: /TestIngestion/ });
+      await fsoc.shot('fsg20-26-ingestion-collection-open', { expect: ['Fetch Associa', 'FortiSIEM > Ingest'] });
     },
     'fsg20-17-update-record-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');

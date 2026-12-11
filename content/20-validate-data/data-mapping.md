@@ -232,13 +232,49 @@ Check whether the alert module already has a field for the value. Here it does: 
 Solution pack playbooks are locked. Unlock the ingestion collection before you edit it, and keep a copy of each step's original value so you can put it back.
 {{% /notice %}}
 
-To unlock a whole collection at once, import this playbook in **Automation** > **Playbooks** with **Import**:
+To unlock a whole collection at once, import and run this playbook:
 
 {{< download "../downloads/unlock-playbooks-in-collection.json" >}}Unlock all playbooks in collections{{< /download >}}
 
-It adds a **Utilities - Playbook Admin** collection with one playbook. Run it from the **Execute** menu of the **Alerts** list, and enter part of the collection name, for example `FortiSIEM 6.0.0`. It sets every locked playbook in the collections whose name contains that text to editable.
+<!-- step: fsg20-21-import-unlock-playbook -->
+1. Go to **Automation** > **Playbooks** and select **Import** above the collection list. Select **or click to use standard uploader**, choose the downloaded file, and select **Import**. The dialog shows the collection it adds: **Utilities - Playbook Admin**, with one playbook.
 
-1. Go to **Automation** > **Playbooks**, open the FortiSIEM ingestion collection and the **>> FortiSIEM > Fetch Associated events for Incident** playbook.
+<!-- capture: fsg20-21-import-unlock-playbook -->
+![The Import Collections dialog with unlock-playbooks-in-collection.json chosen, adding Utilities - Playbook Admin with one playbook](fsg20-21-import-unlock-playbook.png)
+
+<!-- step: fsg20-22-unlock-collection -->
+1. The collection list now has **Utilities - Playbook Admin (1)**, with the **Unlock all playbooks in collections** playbook.
+
+<!-- capture: fsg20-22-unlock-collection -->
+![The Utilities - Playbook Admin collection with the Unlock all playbooks in collections playbook](fsg20-22-unlock-collection.png)
+
+<!-- step: fsg20-23-execute-unlock -->
+1. Go to **Cases & Alerts** > **Alerts** > **Alert List**. Without selecting an alert, open **Execute**, type `Unlock` in the search box, and select **Unlock all playbooks in collections**.
+
+<!-- capture: fsg20-23-execute-unlock -->
+![The alert list Execute menu searched for Unlock, showing Unlock all playbooks in collections](fsg20-23-execute-unlock.png)
+
+<!-- step: fsg20-24-unlock-input -->
+1. In **Collection name (contains)**, enter `FortiSIEM 6.0.0` and select **Execute**. The playbook marks every playbook in each collection whose name contains that text as editable. When they already are, it stops at a **No playbooks to update** prompt in your pending tasks instead.
+
+<!-- capture: fsg20-24-unlock-input -->
+![The Unlock all playbooks in collections form with FortiSIEM 6.0.0 in Collection name (contains)](fsg20-24-unlock-input.png)
+
+Now open the ingestion collection. The Data Ingestion wizard creates it as a system collection, so it is hidden until you include system collections.
+
+<!-- step: fsg20-25-find-ingestion-collection -->
+1. Go to **Automation** > **Playbooks**, select **Include System Collections**, and type `FortiSIEM 6.0.0` in **Search Collection**. The list on the left shows the ingestion collection, named **Fortinet FortiSIEM 6.0.0** followed by the ingestion configuration name.
+
+<!-- capture: fsg20-25-find-ingestion-collection -->
+![Include System Collections selected and the collection list searched for FortiSIEM 6.0.0, showing the Fortinet FortiSIEM 6.0.0 ingestion collection](fsg20-25-find-ingestion-collection.png)
+
+<!-- step: fsg20-26-ingestion-collection-open -->
+1. Select the collection. It holds three playbooks: **> FortiSIEM > Fetch**, **>> FortiSIEM > Fetch Associated events for Incident** and **FortiSIEM > Ingest**.
+
+<!-- capture: fsg20-26-ingestion-collection-open -->
+![The FortiSIEM ingestion collection open, listing its three playbooks](fsg20-26-ingestion-collection-open.png)
+
+1. Open **>> FortiSIEM > Fetch Associated events for Incident**.
 1. Open its **Update Record** step.
 <!-- step: fsg20-17-update-record-threat-action -->
 1. In **Fields**, search for `Threat`, and set **Threat Action** to:
