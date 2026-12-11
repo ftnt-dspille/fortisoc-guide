@@ -1,0 +1,266 @@
+---
+title: "Where Alert Data Comes From"
+linkTitle: "Data Mapping"
+weight: 27
+description: "How FortiSIEM incidents and FortiAnalyzer alerts become FortiSOC alerts, assets and identities, field by field."
+---
+
+Every alert you triage in FortiSOC started life as a FortiSIEM incident or a FortiAnalyzer alert. An ingestion playbook fetches the raw record, and a **Create Record** step turns each source value into a FortiSOC field through a Jinja expression. Later, a second set of playbooks finds the assets and identities involved and links them to the alert.
+
+This page follows one example value from each source all the way to the field you see on screen. The example values are illustrative; the Jinja is what the playbooks on FortiSOC actually use.
+
+## 1. The path from source to alert
+
+```mermaid
+flowchart LR
+    FSM[FortiSIEM incident] --> FSMF["FortiSIEM > Ingest<br/>(Create Record)"]
+    FAZ[FortiAnalyzer alert] --> FAZF["> FortiAnalyzer > Fetch<br/>(Create Record)"]
+    FSMF --> A[FortiSOC Alert]
+    FAZF --> A
+    A -- "on create" --> L1["FortiSIEM - Link Assets and<br/>Identities on Alert (On Create)"]
+    A -- "on create" --> L2["FortiAnalyzer - Link Assets &<br/>Identities on Alert (On Create)"]
+    L1 --> AS[Assets]
+    L1 --> ID[Identities]
+    L2 --> AS
+    L2 --> ID
+```
+
+| Stage | FortiSIEM playbook | FortiAnalyzer playbook | Collection |
+|---|---|---|---|
+| Fetch and create the alert | FortiSIEM > Ingest | > FortiAnalyzer > Fetch | the connector's **Ingestion** collection |
+| Link assets and identities | FortiSIEM - Link Assets and Identities on Alert (On Create) | FortiAnalyzer - Link Assets & Identities on Alert (On Create) | **FortiSIEM Assets and Identities** / **FortiAnalyzer Assets & Identities** |
+| Create a missing asset | FortiSIEM - Create Assets | FortiAnalyzer - Create Assets | same as above |
+| Create a missing identity | FortiSIEM - Create Identities | FortiAnalyzer - Create Identities | same as above |
+
+In the Jinja below, `vars.item` is one raw record from the source. The whole raw record is also kept on the alert in **Source Data**, so any value the mapping skips is still there.
+
+## 2. Alert fields
+
+### FortiSIEM
+
+FortiSIEM sends an incident. The values nest under `incidentSrc` (the attacker side) and `incidentTarget` (the victim side).
+
+| FortiSIEM value (example) | SOAR Jinja | FortiSOC alert field |
+|---|---|---|
+| `incidentTitle`: Excessive Denied Connections From Same Source | `{{vars.item.incidentTitle}}` | **Name** |
+| `incidentId`: 22061 | `{{vars.item["incidentId"]}}` | **Source ID** |
+| (fixed) | `Fortinet FortiSIEM` | **Source** |
+| `eventSeverityCat`: HIGH | `{{vars.item.eventSeverityCat \| resolveRange(vars.alerts_severity_map)}}` | **Severity** (High) |
+| `incidentStatus`: 0 | `{{vars.item.incidentStatus \| resolveRange(vars.status_map)}}` | **Status** |
+| `phSubIncidentCategory`: Network Scan | `{{vars.item.phSubIncidentCategory \| resolveRange(vars.alert_type_map)}}` | **Type** |
+| `phIncidentCategory`: Security | `{{vars.item.phIncidentCategory}}` | **Category** |
+| `incidentSrc.srcIpAddr`: 198.51.100.23 | `{{vars.item.incidentSrc.srcIpAddr or None}}` | **Source IP** |
+| `incidentTarget.destIpAddr`: 10.0.1.25 | `{{vars.item.incidentTarget.destIpAddr or None}}` | **Destination IP** |
+| `incidentTarget.hostName`: win-ws-07 | `{{vars.item.incidentTarget.hostName or vars.item.incidentTarget.destName or None}}` | **Host Name**, **Target Asset** |
+| `incidentTarget.user`: jsmith | `{{vars.item.incidentTarget.user or None}}` | **Username**, **Target User** |
+| `incidentRptDevName`: FGT-Branch-01 | `{{vars.item.incidentRptDevName}}` | **Reporting Device Name** |
+| `incidentRptIp`: 10.0.0.1 | `{{vars.item.incidentRptIp}}` | **Reporting Device IP** |
+| `incidentFirstSeen`: 1765440000000 (ms) | `{{ (vars.item["incidentFirstSeen"] / 1000) \| int }}` | **First Seen** |
+| `incidentLastSeen`: 1765443600000 (ms) | `{{ (vars.item["incidentLastSeen"] / 1000) \| int }}` | **Last Seen** |
+| `attackTechnique[0].techniqueid`: T1046 | `{{vars.item["attackTechnique"][0]["techniqueid"] or None}}` | **Technique ID** |
+| `count`: 42 | `{{vars.item.count \| default(None, true)}}` | **Occurrence Count** |
+| (the whole incident) | `{{vars.item \| toJSON}}` | **Source Data** |
+
+Details such as file hash, process name or command line come from the incident's detail JSON, for example `incidentDetail.procName` to **Process Name**.
+
+### FortiAnalyzer
+
+FortiAnalyzer sends an alert from its event handlers. The endpoint and the user it involves arrive as IDs (`epid`, `euid`), which the linking step uses later.
+
+| FortiAnalyzer value (example) | SOAR Jinja | FortiSOC alert field |
+|---|---|---|
+| `subject`: IPS attack detected | `{{vars.item['subject']}}` | **Name** |
+| `alertid`: 202612111000000042 | `{{vars.item['alertid']}}` | **Source ID** |
+| (fixed) | `Fortinet FortiAnalyzer` | **Source** |
+| `severity`: high | `{{vars.item['severity'] \| resolveRange(vars.alerts_severity_map)}}` | **Severity** (High) |
+| `eventstatus`: unhandled | `{{vars.item['eventstatus'] \| resolveRange(vars.alerts_status_map)}}` | **Status** |
+| `category`: Intrusion | `{{vars.item['category']}}` | **Category** |
+| `epip`: 10.0.1.25 | `{{vars.item['epip']}}` | **Source IP** |
+| `epname`: win-ws-07 | `{{vars.item['epname']}}` | **Source Name** |
+| `euname`: jsmith | `{{vars.item['euname']}}` | **Username** |
+| `event_details.dst_port`: 445 | `{{vars.item['event_details']['dst_port']}}` | **Destination Port** |
+| `event_details.attack_name`: SMB.Login.Brute.Force | `{{ (ed.get('attack_name') or '') \| trim ... }}` | **Threat Name** |
+| `devname`: FGT-Branch-01 | `{{vars.item['devname']}}` | **Reporting Device Name** |
+| `devid`: FGVM00000000001 | `{{vars.item['devid']}}` | **Device Serial No** |
+| `firstlogtime`: 1765440000 | `{{vars.item['firstlogtime']}}` | **First Seen** |
+| `alerttime`: 1765443600 | `{{vars.item['alerttime']}}` | **Event Time** |
+| `mitre_info.enterprise`: T1110 | `{{ (vars.item['mitre_info']['enterprise'] \| default([]) + ...) \| join(', ') }}` | **Technique ID** |
+| `event_count`: 12 | `{{vars.item['event_count']}}` | **Occurrence Count** |
+| `epid`: 1024, `euid`: 2048 | kept in `{{vars.item \| toJSON}}` | **Source Data** (used for linking) |
+
+
+Severity, status and type are not copied as text: `resolveRange` looks the source value up in a map defined earlier in the playbook and returns the matching FortiSOC picklist item.
+
+## 3. How assets and identities get linked
+
+As soon as an alert is created, the **On Create** playbook for its source runs. The two sources find the related entities in different ways.
+
+### FortiSIEM
+
+1. The playbook asks FortiSIEM for the incident's context: `GET /rest/soc/incident/context?id=<Source ID>`.
+2. It sorts each context entry by parameter:
+   - IPs (`srcIpAddr`, `destIpAddr`, `hostIpAddr`) and host names (`srcName`, `destName`, `hostName`, `targetHostName`) become device lookups in the FortiSIEM CMDB.
+   - Users (`user`, `targetUser`, `srcUser`, `destUser`) become identities.
+3. For each device found, it searches FortiSOC assets where **FortiSIEM Source ID** equals the CMDB device ID and **Hostname** equals the device name.
+4. Existing assets are linked to the alert. Missing ones are created by **FortiSIEM - Create Assets** and then linked.
+5. Each user name goes to **FortiSIEM - Create Identities**, which creates or updates the identity and links it to the alert.
+
+### FortiAnalyzer
+
+1. The playbook reads the endpoint IDs (`epid`) and user IDs (`euid`) from the alert's **Source Data**. If FortiAnalyzer reported several, they come from `multiData.epids` and `multiData.euids`.
+2. It searches FortiSOC assets where **FortiAnalyzer Source ID** is one of the `epid` values, and identities where **FortiAnalyzer Source ID** is one of the `euid` values.
+3. Matches are linked to the alert.
+4. IDs with no match go to **FortiAnalyzer - Create Assets** or **FortiAnalyzer - Create Identities**, which fetch the endpoint or user from FortiAnalyzer, create the record and link it.
+
+
+The key that ties everything together is the source ID: **FortiSIEM Source ID** and **FortiAnalyzer Source ID** on the asset or identity. One asset can carry both, so the same laptop seen by FortiSIEM and FortiAnalyzer stays a single record. **Device UID** shows both, for example `FSM: 1001 | FAZ: 1024`.
+
+## 4. Asset fields
+
+### FortiSIEM
+
+Source: a FortiSIEM CMDB device (`/rest/pub/device`), as `vars.item.sourceData`.
+
+| FortiSIEM value (example) | SOAR Jinja | FortiSOC asset field |
+|---|---|---|
+| `name`: win-ws-07 | `{{ (vars.item.sourceData.name \| trim) or None }}` | **Display Name**, **Hostname** |
+| `accessIp`: 10.0.1.25 | `{{vars.item.sourceData.accessIp or None}}` | **IP Address** |
+| `hardwareInfo.interfaces[0].macAddr`: 00:50:56:aa:bb:cc | `{{vars.item.sourceData.hardwareInfo.interfaces[0].macAddr or None}}` | **MAC Address** |
+| `hwSerialNum`: VMW-1234 | `{{vars.item.sourceData.hwSerialNum or None}}` | **Serial No** |
+| `deviceType.vendor` / `.model`: Microsoft / Windows | `{{vars.item.sourceData.deviceType.vendor or None}}` | **Vendor**, **Product** |
+| `assetCategory`: Server | `{{"AssetCategory" \| picklist(vars.item.sourceData.assetCategory, "@id")}}` | **Category** |
+| `importance`: High | `{{"Criticality" \| picklist(vars.item.sourceData.importance, "@id")}}` | **Asset Criticality** |
+| `riskScore`: 72.4 | `{{vars.item.sourceData.riskScore \| round}}` | **Risk Score** |
+| `locationName`: HQ | `{{vars.item.sourceData.locationName}}` | **Location** |
+| `id`: 1001 | `{{vars.item.sourceData.id \| trim}}` | **FortiSIEM Source ID** |
+
+### FortiAnalyzer
+
+Source: a FortiAnalyzer endpoint, as `vars.item.sourceData`.
+
+| FortiAnalyzer value (example) | SOAR Jinja | FortiSOC asset field |
+|---|---|---|
+| `epname`: win-ws-07 | `{{ (vars.item.sourceData.epname \| trim) or None }}` | **Display Name**, **Hostname** |
+| `epip`: 10.0.1.25 | `{{vars.item.sourceData.epip or None}}` | **IP Address** |
+| `mac`: 00:50:56:aa:bb:cc | `{{vars.item.sourceData.mac or None}}` | **MAC Address** |
+| `fctuid`: 5A1B2C3D... | `{{vars.item.sourceData.fctuid or None}}` | **Serial No** |
+| `osname`: Windows | `{{"OperatingSystem" \| picklist(vars.item.sourceData.osname, "@id")}}` | **Operating System** |
+| `epdevtype`: Windows PC | `{{"AssetCategory" \| picklist(vars.item.sourceData.epdevtype, "@id")}}` | **Category** |
+| `importance`: Mission-critical | `{{"Criticality" \| picklist("Mission Critical", "@id")}}` | **Asset Criticality** |
+| `risk_score`: 0.72 | `{{ ((vars.item.sourceData.risk_score \| float) * 100) \| int }}` | **Risk Score** (72) |
+| `office`: HQ | `{{vars.item.sourceData.office or None}}` | **Location** |
+| `epid`: 1024 | `{{vars.item.sourceData.epid \| trim}}` | **FortiAnalyzer Source ID** |
+
+
+## 5. Identity fields
+
+### FortiSIEM
+
+Source: the user from the incident context, enriched with FortiSIEM user info, as `vars.consolidatedIdentityInfo.sourceData`.
+
+| FortiSIEM value (example) | SOAR Jinja | FortiSOC identity field |
+|---|---|---|
+| `value`: jsmith | `{{vars.consolidatedIdentityInfo.sourceData.value or None}}` | **User Name** |
+| `userInfo.userId`: jsmith | `{{...sourceData.value or ...sourceData.userInfo.userId}}` | **User ID** |
+| `userInfo.fullName`: Jane Smith | `{{...sourceData.userInfo.fullName or None}}` | **First Name** |
+| `userInfo.jobTitle`: Accountant | `{{...sourceData.userInfo.jobTitle or None}}` | **Title** |
+| `userInfo.manager`: Alex Lee | `{{...sourceData.userInfo.manager or None}}` | **Manager** |
+| `userInfo.groups`: Finance, VPN Users | `{{...sourceData.userInfo.groups \| join(", ")}}` | **User Group** |
+| `risk.score`: 65 | `{{...sourceData.risk.score \| round}}` | **Risk Score**, **Identity Risk** |
+| `userInfo.userId`: jsmith | `{{...userInfo.userId or ...userInfo.employeeId or ...value}}` | **FortiSIEM Source ID** |
+
+### FortiAnalyzer
+
+Source: a FortiAnalyzer end user, as `vars.item.sourceData`.
+
+| FortiAnalyzer value (example) | SOAR Jinja | FortiSOC identity field |
+|---|---|---|
+| `euname`: jsmith | `{{vars.item.sourceData.euname}}` | **User Name** |
+| `euid`: 2048 | `{{ vars.item.sourceData.euid \| trim }}` | **User ID** |
+| `firstname` / `lastname`: Jane / Smith | `{{vars.item.sourceData.firstname}}` | **First Name**, **Last Name** |
+| `title`: Accountant | `{{vars.item.sourceData.title}}` | **Title** |
+| `manager`: Alex Lee | `{{vars.item.sourceData.manager}}` | **Manager** |
+| `eugroup`: Finance | `{{vars.item.sourceData.eugroup}}` | **User Group** |
+| `department`: Finance | `{{vars.item.sourceData.department}}` | **Department** |
+| `vpnip`: 10.212.134.5 | `{{vars.item.sourceData.vpnip}}` | **VPN IP** |
+| `risk_score`: 0.65 | `{{ ((vars.item.sourceData.risk_score \| float) * 100) \| int }}` | **Risk Score** (65) |
+| `euid`: 2048 | `{{ vars.item.sourceData.euid \| trim }}` | **FortiAnalyzer Source ID** |
+
+
+## 6. Map an extra field: the firewall action
+
+The mappings above cover the common fields, but sooner or later you want one more value on the alert. This walk-through adds the firewall action of an IPS alert to the **Threat Action** field, using an IPS alert like the one in the investigation chapter:
+
+```text
+High Severity Inbound Permitted IPS Exploit FortiGate-ips-signature-39577 from 85.243.247.32 to 10.10.100.27
+```
+
+### Step 1: Find the value in the source data
+
+Open the alert and look at **Source Data**. The FortiSIEM incident carries the rule and the attack, but no action:
+
+| Incident value | Example |
+|---|---|
+| `eventType` | PH_RULE_HIGH_SEV_SEC_IPS_IN_PERMIT |
+| `incidentDetail` | {"attackName":"MS.SChannel.SSL.Packets.Handling.Code.Execution","ipsSignatureId":39577} |
+
+The action is in the raw FortiGate events that triggered the incident. The **>> FortiSIEM > Fetch Associated events for Incident** playbook fetches them for every new alert, into `vars.fetch_event`:
+
+| Event attribute | Example | Meaning |
+|---|---|---|
+| `attributes."Event Action"` | 0 (Permit) | FortiSIEM's verdict: the traffic was allowed |
+| `attributes."Firewall Action"` | detected | FortiGate's IPS status (`detected`, `dropped`, `reset`) |
+
+{{% notice tip %}}
+Not sure whether a value is in the incident or only in its events? In FortiSIEM, open the incident and look at its triggering events: anything shown there is in `vars.fetch_event`.
+{{% /notice %}}
+
+### Step 2: Pick the FortiSOC field
+
+Check whether the alert module already has a field for the value. Here it does: **Threat Action** (`threatAction`), a text field. If none fits, add a field to the Alerts module in **Settings > Modules** first.
+
+### Step 3: Write the Jinja
+
+The events are only available after the alert exists, so the mapping goes in the **Update Record** step of **>> FortiSIEM > Fetch Associated events for Incident**, which runs for every new alert. Add `threatAction` to that step's fields with this Jinja:
+
+```jinja
+{%- set ns = namespace(acts=[], fw=[]) -%}
+{%- for e in (vars.fetch_event or []) -%}
+  {%- set ea = (e.attributes or {}).get('Event Action') -%}
+  {%- set fa = (e.attributes or {}).get('Firewall Action') -%}
+  {%- if ea -%}{%- set ns.acts = ns.acts + [ea.split('(')[-1].rstrip(')')] -%}{%- endif -%}
+  {%- if fa -%}{%- set ns.fw = ns.fw + [fa] -%}{%- endif -%}
+{%- endfor -%}
+{%- set val = (ns.acts | unique | join(', ')) ~ (' (' ~ (ns.fw | unique | join(', ')) ~ ')' if ns.fw else '') -%}
+{{ val if val else vars.incidentdata.threatAction }}
+```
+
+It takes the verdict from each event's **Event Action** (`0 (Permit)` becomes `Permit`), adds the FortiGate **Firewall Action** in brackets, and keeps the alert's current value when no events came back.
+
+Result: **Permit (detected)**
+
+Other alerts get their own values, for example **Deny (dropped)** for a blocked IPS exploit, **Deny (deny)** for denied traffic and **Permit (close)** for an allowed session.
+
+{{% notice note %}}
+Solution pack playbooks are locked. Unlock the ingestion collection before you edit it, and keep a copy of the step's original value so you can put it back.
+{{% /notice %}}
+
+To unlock a whole collection at once, import this playbook in **Automation > Playbooks** with **Import**:
+
+{{< download "../downloads/unlock-playbooks-in-collection.json" >}}Unlock all playbooks in collections{{< /download >}}
+
+It adds a **Utilities - Playbook Admin** collection with one playbook. Run it from the **Execute** menu of the **Alerts** list (no alert needs to be selected), and enter part of the collection name, for example `FortiSIEM 6.0.0`. It sets every locked playbook in the collections whose name contains that text to editable.
+
+### Step 4: Test before you save
+
+In the step editor, open the Jinja editor, paste a copy of the alert's **Source Data** (or the fetched events) as the input, and render your expression. Fix it until the output is the value you expect.
+
+### Step 5: Verify on an alert
+
+Wait for ingestion to pull the next FortiSIEM incidents. Open the IPS alert: **Threat Action** shows **Permit (detected)**.
+
+## 7. See it yourself
+
+1. Open an alert and select the **Source Data** field to see the raw record the mapping read.
+2. In **Automation > Playbooks**, open **FortiSIEM > Ingest** or **> FortiAnalyzer > Fetch** and select the **Create Record** step to see each field's Jinja.
+3. On the alert, open the **Assets** and **Identities** tabs. On a linked asset, compare **FortiSIEM Source ID** or **FortiAnalyzer Source ID** with the ID in the alert's **Source Data**.
