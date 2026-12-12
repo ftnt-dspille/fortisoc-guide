@@ -234,7 +234,7 @@ Solution pack playbooks are locked. Unlock the ingestion collection before you e
 
 To unlock a whole collection at once, import and run this playbook:
 
-{{< download "../downloads/unlock-playbooks-in-collection.json" >}}Unlock all playbooks in collections{{< /download >}}
+{{< download "/downloads/unlock-playbooks-in-collection.json" >}}Unlock all playbooks in collections{{< /download >}}
 
 <!-- step: fsg20-21-import-unlock-playbook -->
 1. Go to **Automation** > **Playbooks** and select **Import** above the collection list. Select **or click to use standard uploader**, choose the downloaded file, and select **Import**. The dialog shows the collection it adds: **Utilities - Playbook Admin**, with one playbook.
