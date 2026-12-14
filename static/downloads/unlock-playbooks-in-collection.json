@@ -329,7 +329,8 @@
                   "messageVisible": true
                 },
                 "triggerOnReplicate": false,
-                "singleRecordExecution": false
+                "singleRecordExecution": false,
+                "title": "Unlock playbooks in collections"
               },
               "status": null,
               "top": "30",

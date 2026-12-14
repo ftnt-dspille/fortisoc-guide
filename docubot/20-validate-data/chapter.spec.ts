@@ -131,16 +131,17 @@ export default chapter('20-validate-data', {
     },
     'fsg20-23-execute-unlock': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
-      await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock all playbooks in collections/);
-      await fsoc.shot('fsg20-23-execute-unlock', { expect: ['Unlock all playbooks in collections', 'Utilities - Playbook Admin'] });
+      await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock playbooks in collections/);
+      await fsoc.shot('fsg20-23-execute-unlock', { expect: ['Unlock playbooks in collections', 'Utilities - Playbook Admin'] });
     },
     'fsg20-24-unlock-input': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
-      await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock all playbooks in collections/);
-      await fsocPages.openExecuteForm(fsoc, /Unlock all playbooks in collections/);
-      await fsocPages.fillExecuteInput(fsoc, 'solutionPackName', 'FortiSIEM 6.0.0');
-      await fsoc.shot('fsg20-24-unlock-input', { expect: ['Collection name (contains)', 'FortiSIEM 6.0.0'] });
-      await fsocPages.submitExecuteForm(fsoc);
+      await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock playbooks in collections/);
+      await fsocPages.openExecuteForm(fsoc, /Unlock playbooks in collections/);
+      await fsocPages.chooseExecuteSelect(fsoc, 'match_by', 'Name contains');
+      await fsocPages.fillExecuteInput(fsoc, 'name_contains', 'FortiSIEM');
+      await fsoc.shot('fsg20-24-unlock-input', { expect: ['Unlock playbooks', 'Collection name contains', 'FortiSIEM'] });
+      await fsocPages.submitExecuteForm(fsoc, { button: 'Unlock' });
     },
     'fsg20-25-find-ingestion-collection': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');

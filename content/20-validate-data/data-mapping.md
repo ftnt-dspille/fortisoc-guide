@@ -249,16 +249,16 @@ To unlock a whole collection at once, import and run this playbook:
 ![The Utilities - Playbook Admin collection with the Unlock all playbooks in collections playbook](fsg20-22-unlock-collection.png)
 
 <!-- step: fsg20-23-execute-unlock -->
-1. Go to **Cases & Alerts** > **Alerts** > **Alert List**. Without selecting an alert, open **Execute**, type `Unlock` in the search box, and select **Unlock all playbooks in collections**.
+1. Go to **Cases & Alerts** > **Alerts** > **Alert List**. Without selecting an alert, open **Execute**, type `Unlock` in the search box, and select **Unlock playbooks in collections** under **Utilities - Playbook Admin**.
 
 <!-- capture: fsg20-23-execute-unlock -->
-![The alert list Execute menu searched for Unlock, showing Unlock all playbooks in collections](fsg20-23-execute-unlock.png)
+![The alert list Execute menu searched for Unlock, showing Unlock playbooks in collections](fsg20-23-execute-unlock.png)
 
 <!-- step: fsg20-24-unlock-input -->
-1. In **Collection name (contains)**, enter `FortiSIEM 6.0.0` and select **Execute**. The playbook marks every playbook in each collection whose name contains that text as editable. When they already are, it stops at a **No playbooks to update** prompt in your pending tasks instead.
+1. The form opens. Set **Choose by** to **Name contains**, enter `FortiSIEM` in **Collection name contains**, and select **Unlock**. (To unlock one named collection instead, leave **Choose by** on **Collection** and pick it from the **Collection (has locked playbooks)** list.) The playbook marks every playbook in each matching collection as editable. When they already are, it stops at a **No playbooks to update** prompt in your pending tasks instead.
 
 <!-- capture: fsg20-24-unlock-input -->
-![The Unlock all playbooks in collections form with FortiSIEM 6.0.0 in Collection name (contains)](fsg20-24-unlock-input.png)
+![The Unlock playbooks form with Choose by set to Name contains and FortiSIEM entered](fsg20-24-unlock-input.png)
 
 Now open the ingestion collection. The Data Ingestion wizard creates it as a system collection, so it is hidden until you include system collections.
 
