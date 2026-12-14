@@ -118,10 +118,21 @@ export default chapter('20-validate-data', {
       await fsoc.shot('fsg20-16-create-record-threat-jinja', { expect: ['vars.item.eventType', 'toDict'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
+    'fsg20-21a-playbooks-import-button': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openPlaybooksList(fsoc);
+      await fsoc.shot('fsg20-21a-playbooks-import-button', { highlight: fsocPages.playbookImportButton(fsoc), expect: ['Include System Collections', 'Import'] });
+    },
+    'fsg20-21b-import-dialog-uploader': async (ctx) => {
+      const fsoc = await ctx.open(fortisoc, 'fsoc');
+      await fsocPages.openPlaybookImportDialog(fsoc);
+      await fsoc.shot('fsg20-21b-import-dialog-uploader', { highlight: fsocPages.playbookImportUploaderLink(fsoc), expect: ['Import Collections', 'standard uploader'] });
+      await fsocPages.cancelPlaybookImport(fsoc);
+    },
     'fsg20-21-import-unlock-playbook': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.choosePlaybookImport(fsoc, UNLOCK_FILE);
-      await fsoc.shot('fsg20-21-import-unlock-playbook', { expect: ['Import Collections', 'Utilities - Playbook Admin'] });
+      await fsoc.shot('fsg20-21-import-unlock-playbook', { highlight: fsocPages.playbookImportConfirmButton(fsoc), expect: ['Import Collections', 'Utilities - Playbook Admin'] });
       await fsocPages.cancelPlaybookImport(fsoc);   // already imported on this tenant; the reader selects Import
     },
     'fsg20-22-unlock-collection': async (ctx) => {

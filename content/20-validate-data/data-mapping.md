@@ -236,11 +236,23 @@ To unlock a whole collection at once, import and run this playbook:
 
 {{< download "/downloads/unlock-playbooks-in-collection.json" >}}Unlock all playbooks in collections{{< /download >}}
 
+<!-- step: fsg20-21a-playbooks-import-button -->
+1. Go to **Automation** > **Playbooks** and select **Import** above the collection list (the one beside **New Collection**, not the **Import** above the playbook table).
+
+<!-- capture: fsg20-21a-playbooks-import-button -->
+![Automation > Playbooks with the Import button above the collection list outlined in red](fsg20-21a-playbooks-import-button.png)
+
+<!-- step: fsg20-21b-import-dialog-uploader -->
+1. In the **Import Collections** dialog, select **or click to use standard uploader** and choose the downloaded file.
+
+<!-- capture: fsg20-21b-import-dialog-uploader -->
+![The Import Collections dialog with the "or click to use standard uploader" link outlined in red](fsg20-21b-import-dialog-uploader.png)
+
 <!-- step: fsg20-21-import-unlock-playbook -->
-1. Go to **Automation** > **Playbooks** and select **Import** above the collection list. Select **or click to use standard uploader**, choose the downloaded file, and select **Import**. The dialog shows the collection it adds: **Utilities - Playbook Admin**, with one playbook.
+1. Select **Import**. The dialog shows the collection it adds: **Utilities - Playbook Admin**, with one playbook.
 
 <!-- capture: fsg20-21-import-unlock-playbook -->
-![The Import Collections dialog with unlock-playbooks-in-collection.json chosen, adding Utilities - Playbook Admin with one playbook](fsg20-21-import-unlock-playbook.png)
+![The Import Collections dialog with unlock-playbooks-in-collection.json chosen, adding Utilities - Playbook Admin with one playbook, and the Import button outlined in red](fsg20-21-import-unlock-playbook.png)
 
 <!-- step: fsg20-22-unlock-collection -->
 1. The collection list now has **Utilities - Playbook Admin (1)**, with the **Unlock all playbooks in collections** playbook.
