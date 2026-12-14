@@ -41,11 +41,12 @@ export default chapter('70-agent-playbooks', {
           + 'the automation agent and its FortiGate configuration the pictures show');
       }
       const fsoc = await ctx.open(fortisoc, 'fsoc');
-      await fsoc.viewport(1600, 900);
+      await fsoc.viewport(1600, 1250);   // tall enough that the step panel shows down to Time to Live
       await fsoc.reloadAppRoot();
 
       // Run-tagged names, shown as the page's plain placeholder names in every picture: two runs
       // (and a run against a same-named standing object) never collide on a duplicate-name 409.
+      ctx.shownAs(agent, 'agent-1');   // the guide's neutral agent name
       const collection = ctx.scratch.name(`${IDENT} playbooks`);
       const playbook = ctx.scratch.name(`Agent Block IP - ${IDENT}`);
       ctx.shownAs(collection, `${IDENT} playbooks`);
@@ -65,6 +66,7 @@ export default chapter('70-agent-playbooks', {
         onCreated: (created) => { ctx.scratch.track({ kind: 'workflows', id: created.uuid, label: created.name }); },
         onFilled: async () => {
           await fsoc.shot('fsg72-01-trigger-manual-start', {
+            highlight: [fsocPages.locateText(fsoc, /Requires record input to run/), fsocPages.locateText(fsoc, 'Indicators')],
             // The trigger form's own dim label and helper line (2.5:1 grey on the dark theme):
             // the picture shows them exactly as a reader of the live screen sees them.
             contrastSkip: [/^Run Mode$/i, /^Choose record modules /i],
@@ -90,7 +92,9 @@ export default chapter('70-agent-playbooks', {
           'Time to Live': { select: '1 Hour' },
         },
         onFilled: async () => {
-          await fsoc.shot('fsg72-02-block-on-fortigate-step');
+          await fsoc.shot('fsg72-02-block-on-fortigate-step', {
+            highlight: [fsocPages.locateText(fsoc, 'Agent'), fsocPages.locateText(fsoc, /^Action:/), fsocPages.locateText(fsoc, /^IP Addresses:/)],
+          });
         },
       });
       // The canvas shows the committed, connected step only after the playbook save (a step save
@@ -112,7 +116,9 @@ export default chapter('70-agent-playbooks', {
         agent,
         params: { 'Block Method': { select: 'Quarantine Based' } },
         onFilled: async () => {
-          await fsoc.shot('fsg72-05-verify-on-device-step');
+          await fsoc.shot('fsg72-05-verify-on-device-step', {
+            highlight: [fsocPages.locateText(fsoc, 'Agent'), fsocPages.locateText(fsoc, /^Action:/)],
+          });
         },
       });
       await fsoc.ui.designer.savePlaybook();
@@ -125,17 +131,18 @@ export default chapter('70-agent-playbooks', {
       });
 
       // Part 2: the test indicator. Its picture shows the Add form filled, before its save.
-      // Type needs no pick: the Add form defaults it to "IP Address" — and opening that field's
-      // lookup popover would swallow the save (its outsideClick dismiss takes the first click
-      // outside itself, which is exactly the save button).
+      // The Add form starts with Type on "Select", so the step picks IP Address as the page tells the
+      // reader to. fillAndSaveRecordAdd waits for the lookup popover to close before it saves.
       await fsocPages.openTimIndicators(fsoc);
       await fsoc.ui.modules.openRecordAdd('indicators');
       const uuid = await fsoc.ui.modules.fillAndSaveRecordAdd({
         module: 'indicators',
-        fields: { value: IP },
+        fields: { typeofindicator: 'IP Address', value: IP },
         match: { value: IP },
         onFilled: async () => {
-          await fsoc.shot('fsg72-03-create-indicator');
+          await fsoc.shot('fsg72-03-create-indicator', {
+            highlight: [fsocPages.locateText(fsoc, /^Type:/), fsocPages.locateText(fsoc, /^Value:/)],
+          });
         },
       });
       ctx.scratch.track({ kind: 'indicators', id: uuid, label: IP });
