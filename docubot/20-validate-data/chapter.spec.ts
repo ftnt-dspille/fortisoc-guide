@@ -93,13 +93,13 @@ export default chapter('20-validate-data', {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID);
       await fsocPages.showEvidenceColumn(fsoc, 'Event Action');
-      await fsoc.shot('fsg20-12-ips-evidence-event-action', { expect: ['Event Action', '0 (Permit)'] });
+      await fsoc.shot('fsg20-12-ips-evidence-event-action', { highlight: [fsocPages.locateText(fsoc, 'Event Action')], expect: ['Event Action', '0 (Permit)'] });
     },
     'fsg20-13-ips-evidence-firewall-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID);
       await fsocPages.showEvidenceColumn(fsoc, 'Firewall Action');
-      await fsoc.shot('fsg20-13-ips-evidence-firewall-action', { expect: ['Firewall Action', 'detected'] });
+      await fsoc.shot('fsg20-13-ips-evidence-firewall-action', { highlight: [fsocPages.locateText(fsoc, /^Firewall Action/)], expect: ['Firewall Action', 'detected'] });
     },
     'fsg20-14-ingest-canvas': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
@@ -109,13 +109,13 @@ export default chapter('20-validate-data', {
     'fsg20-15-create-record-update-list': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record');
-      await fsoc.shot('fsg20-15-create-record-update-list', { expect: ['Selectively update', 'Threat Name'] });
+      await fsoc.shot('fsg20-15-create-record-update-list', { highlight: [fsocPages.locateText(fsoc, 'Threat Action')], expect: ['Selectively update', 'Threat Name'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
     'fsg20-16-create-record-threat-jinja': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_INGEST, 'Create Record', 'Threat');
-      await fsoc.shot('fsg20-16-create-record-threat-jinja', { expect: ['vars.item.eventType', 'toDict'] });
+      await fsoc.shot('fsg20-16-create-record-threat-jinja', { highlight: [fsocPages.locateText(fsoc, /^Threat Action:/)], expect: ['vars.item.eventType', 'toDict'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
     'fsg20-21a-playbooks-import-button': async (ctx) => {
@@ -138,12 +138,12 @@ export default chapter('20-validate-data', {
     'fsg20-22-unlock-collection': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.findCollection(fsoc, 'Utilities - Playbook Admin', { open: /Utilities - Playbook Admin \(1\)/ });
-      await fsoc.shot('fsg20-22-unlock-collection', { expect: ['Utilities - Playbook Admin', 'Unlock all playbooks'] });
+      await fsoc.shot('fsg20-22-unlock-collection', { highlight: [fsocPages.locateText(fsoc, /^Unlock all playbooks/)], expect: ['Utilities - Playbook Admin', 'Unlock all playbooks'] });
     },
     'fsg20-23-execute-unlock': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.searchExecuteMenu(fsoc, 'Unlock', /Unlock playbooks in collections/);
-      await fsoc.shot('fsg20-23-execute-unlock', { expect: ['Unlock playbooks in collections', 'Utilities - Playbook Admin'] });
+      await fsoc.shot('fsg20-23-execute-unlock', { highlight: [fsocPages.locateText(fsoc, 'Unlock playbooks in collections')], expect: ['Unlock playbooks in collections', 'Utilities - Playbook Admin'] });
     },
     'fsg20-24-unlock-input': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
@@ -157,37 +157,37 @@ export default chapter('20-validate-data', {
     'fsg20-25-find-ingestion-collection': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.findCollection(fsoc, 'FortiSIEM 6.0.0', { includeSystem: true });
-      await fsoc.shot('fsg20-25-find-ingestion-collection', { expect: ['Include System Collections', 'TestIngestion'] });
+      await fsoc.shot('fsg20-25-find-ingestion-collection', { highlight: [fsocPages.locateText(fsoc, 'Include System Collections')], expect: ['Include System Collections', 'TestIngestion'] });
     },
     'fsg20-26-ingestion-collection-open': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.findCollection(fsoc, 'FortiSIEM 6.0.0', { includeSystem: true, open: /TestIngestion/ });
-      await fsoc.shot('fsg20-26-ingestion-collection-open', { expect: ['Fetch Associa', 'FortiSIEM > Ingest'] });
+      await fsoc.shot('fsg20-26-ingestion-collection-open', { highlight: [fsocPages.locateText(fsoc, />> FortiSIEM > Fetch Associa/)], expect: ['Fetch Associa', 'FortiSIEM > Ingest'] });
     },
     'fsg20-17-update-record-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openPlaybookStep(fsoc, FSM_COLLECTION, FSM_EVENTS, 'Update Record', 'Threat');
-      await fsoc.shot('fsg20-17-update-record-threat-action', { expect: ['Update Record', 'namespace(acts'] });
+      await fsoc.shot('fsg20-17-update-record-threat-action', { highlight: [fsocPages.locateText(fsoc, /^Threat Action:/)], expect: ['Update Record', 'namespace(acts'] });
       await fsocPages.leaveDesignerUnsaved(fsoc);
     },
     'fsg20-18-alert-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertById(fsoc, IPS_ALERT_UUID, 'Alert Details');
       await fsocPages.scrollAlertToField(fsoc, 'Threat Action');
-      await fsoc.shot('fsg20-18-alert-threat-action', { expect: ['Threat Action', '(detected)', 'MS.DCERPC'] });
+      await fsoc.shot('fsg20-18-alert-threat-action', { highlight: [fsocPages.locateText(fsoc, 'Threat Action'), fsocPages.locateText(fsoc, /^Threat Na/)], expect: ['Threat Action', '(detected)', 'MS.DCERPC'] });
     },
     'fsg20-19-alert-grid-menu': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertList(fsoc);
       await fsocPages.openAlertGridMenuAt(fsoc, 'Threat Action');
-      await fsoc.shot('fsg20-19-alert-grid-menu', { expect: ['Reporting Device Name', 'Threat Action'] });
+      await fsoc.shot('fsg20-19-alert-grid-menu', { highlight: [fsocPages.locateText(fsoc, 'Threat Action')], highlightFit: 'text', expect: ['Reporting Device Name', 'Threat Action'] });
     },
     'fsg20-20-alert-list-threat-action': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsocPages.openAlertList(fsoc);
       await fsocPages.filterAlertsByText(fsoc, 'name', 'Permitted IPS Exploit');
       await fsocPages.showAlertColumn(fsoc, 'Threat Action');
-      await fsoc.shot('fsg20-20-alert-list-threat-action', { expect: ['IPS Exploit', 'Permit (det'] });
+      await fsoc.shot('fsg20-20-alert-list-threat-action', { highlight: [fsocPages.locateText(fsoc, /^Threat Acti/)], expect: ['IPS Exploit', 'Permit (det'] });
     },
   },
 });
