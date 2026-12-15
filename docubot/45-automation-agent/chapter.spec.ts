@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chapter, pollUntil, type StepCtx } from 'docubot';
+import { chapter, env, pollUntil, type StepCtx } from 'docubot';
 import { fortisoc } from 'docubot/products/fortisoc';
 
 const AGENT = 'basic-agent';
@@ -82,7 +82,7 @@ export default chapter('45-automation-agent', {
 
     'fsg45-03-run-installer': {
       run: async (ctx) => {
-        const reset = process.env.FSG_AGENT_HOST_RESET;
+        const reset = env.value('FSG_AGENT_HOST_RESET');
         if (!reset) throw new Error('set FSG_AGENT_HOST_RESET in docubot/labconfig.local.yaml (env:): the command that rolls the agent host back to a clean OS');
         if (!fs.existsSync(INSTALLER) || !fs.existsSync(KEY_FILE)) throw new Error('no installer or key from fsg45-02-installer: run it first');
         const key = fs.readFileSync(KEY_FILE, 'utf8');
