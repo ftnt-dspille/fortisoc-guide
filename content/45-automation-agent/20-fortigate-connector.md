@@ -7,7 +7,7 @@ description: "Install the FortiGate connector on your agent, create an API user 
 
 A FortiGate connector action, such as **Block IP Address**, runs on the agent that you choose. This page connects that
 action to your FortiGate. It starts from an agent that is already connected, so complete
-[Connect an agent with Certificate Auth]({{% relref "/45-automation-agent/10-agent-certificate-auth" %}}) first.
+[Install an automation agent]({{% relref "/45-automation-agent/10-agent-certificate-auth" %}}) first.
 
 ## Prerequisites
 

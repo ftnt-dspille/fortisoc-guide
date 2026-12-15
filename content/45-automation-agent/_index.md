@@ -16,8 +16,8 @@ Use an agent whenever a connector action must reach a device that only your netw
 
 Complete these two pages in order:
 
-1. [Connect an agent with Certificate Auth]({{% relref "/45-automation-agent/10-agent-certificate-auth" %}}). Create
-   the agent in FortiSOC, install it on a Linux host, and confirm that it shows **Remote Node Connected**.
+1. [Install an automation agent]({{% relref "/45-automation-agent/10-agent-certificate-auth" %}}). Choose Basic Auth
+   or Certificate Auth, create the agent in FortiSOC, install it on a Linux host, and confirm that it shows **Remote Node Connected**.
 2. [Configure the FortiGate connector]({{% relref "/45-automation-agent/20-fortigate-connector" %}}). Install the
    FortiGate connector on the agent, create an API user on the FortiGate, and save a configuration that targets the
    agent.
@@ -26,6 +26,6 @@ Complete these two pages in order:
 
 - A FortiSOC tenant, and an account that can manage agents under **Settings > Agent Configurations > Agents**.
 - A Rocky Linux or RHEL host, version 9.5 or later, that you can administer as root. The host must have the outbound
-  connections listed in [Connect an agent with Certificate Auth]({{% relref "/45-automation-agent/10-agent-certificate-auth" %}}).
+  connections listed in [Install an automation agent]({{% relref "/45-automation-agent/10-agent-certificate-auth" %}}).
 - A FortiGate whose management address the agent host can reach over HTTPS (port 443 by default).
 - An administrator account on the FortiGate that can open the CLI and create an admin profile and an API user.

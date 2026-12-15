@@ -7,3 +7,15 @@ devices:
     type: gui
     product: fortisoc
     url: https://tenant.fortisoc.example.com
+  # 45-automation-agent: a fresh Rocky Linux / RHEL 9 host the chapter installs the Basic Auth agent on, and the
+  # hypervisor that rolls that host back to its clean snapshot before each install. Real values: labconfig.local.yaml.
+  agent-host:
+    type: ssh
+    host: agent-host.example.com
+    user: root
+    keyPath: <path-to-your-ssh-key>
+  agent-hypervisor:
+    type: ssh
+    host: hypervisor.example.com
+    user: root
+    keyPath: <path-to-your-ssh-key>

@@ -1,21 +1,32 @@
 ---
-title: "Connect an agent with Certificate Auth"
-linkTitle: "Certificate Auth"
+title: "Install an automation agent"
+linkTitle: "Install an agent"
 weight: 10
-description: "Generate the agent's client certificate on the tenant with WebSSH, create the agent, and install it on a Linux host"
+description: "Install a FortiSOC automation agent on a Rocky Linux or RHEL host with Basic Auth or Certificate Auth, and bring it to Remote Node Connected"
 ---
 
-An agent runs connector actions on your own network and talks to your FortiSOC tenant over its message broker
-(AMQPS, port 5671, mutual TLS). With **Certificate Auth**, the agent proves its identity with a client certificate
-instead of a user name and password. The broker trusts only certificates issued by the tenant's own CA,
-**FSRDefaultCA**, so you generate the certificate pair on the tenant itself.
+An automation agent runs connector actions on your own network and talks to your FortiSOC tenant over its message
+broker (AMQPS, port 5671, TLS). This page installs one on a Linux host and brings it to **Remote Node Connected**.
 
-You need a FortiSOC tenant you can administer, its WebSSH login, and a Rocky Linux or RHEL 9.5+ host with the outbound
-access in the next section.
+You need a FortiSOC tenant you can administer and a Rocky Linux or RHEL 9.5+ host, with root access and the outbound
+connections listed below.
+
+## Choose how the agent signs in
+
+The agent proves its identity to the broker in one of two ways. Pick one before you create the agent.
+
+| | Basic Auth | Certificate Auth |
+|---|---|---|
+| Identity | A user name and password that FortiSOC creates for the agent | A client certificate that you generate from the tenant's CA, **FSRDefaultCA** |
+| Extra steps | None | Generate the certificate pair on the tenant with WebSSH |
+| Needs WebSSH access | No | Yes |
+| Choose it when | You want the quickest install | Your policy requires certificate-based identity, or you want no passwords on the host |
+
+The rest of the page is the same for both. Where the steps differ, select your option in the tabs.
 
 {{% notice note %}}
-The pictures on this page use an agent named `tour-agent` as an example. Replace it with your own agent name,
-`<agent-name>`, in every step.
+The pictures use example agents named `basic-agent` (Basic Auth) and `tour-agent` (Certificate Auth). Replace the name
+with your own agent name, `<agent-name>`, in every step.
 {{% /notice %}}
 
 ## What the agent host needs from the network
@@ -46,7 +57,32 @@ flowchart LR
 
 Connector traffic is separate. The SSH connector, for example, reaches its target on port 22 inside your network.
 
-## What each certificate field is for
+## 1. Create the agent
+
+{{% tabs groupid="agent-auth" %}}
+{{% tab title="Basic Auth" %}}
+
+<!-- step: fsg45-01-add-basic-agent -->
+1. Open **Settings > Agent Configurations > Agents** and click **Add**.
+2. **Name:** `<agent-name>`. **Auth Type:** **Basic Auth**. **Secure Message Exchange:** **Default (Embedded)**.
+
+<!-- capture: fsg45-01-add-basic-agent alt="Add New Agent dialog with the agent name, Basic Auth and Default (Embedded) selected" -->
+![Add New Agent dialog with the agent name, Basic Auth and Default (Embedded) selected](fsg45-01-add-basic-agent.png)
+
+3. Scroll down. Leave **Client Certificate** and **Client Key** empty: FortiSOC generates them. Leave
+   **Installer Type** on **Bash Script**. Check that **Owners** lists at least one of your teams. If no team owns the
+   agent, you can lose access to its settings after you create it. Click **Create**.
+
+<!-- capture: fsg45-02-add-basic-agent-owners alt="Lower half of the Add New Agent dialog with empty certificate fields, Bash Script installer type and SOC Team as owner" -->
+![Lower half of the Add New Agent dialog with empty certificate fields, Bash Script installer type and SOC Team as owner](fsg45-02-add-basic-agent-owners.png)
+
+FortiSOC creates the agent's broker user name and password. The installer you download in step 2 carries them, so you
+type no password on the host. The new agent's row reads **Awaiting Remote Node Connection** until you install it.
+
+{{% /tab %}}
+{{% tab title="Certificate Auth" %}}
+
+#### What each certificate field is for
 
 | Field | Where | Purpose |
 |---|---|---|
@@ -58,7 +94,7 @@ The broker checks only that FSRDefaultCA signed the certificate. The common name
 name. A certificate from your own CA never connects unless an administrator adds that CA to the broker's trust store
 (`csadm mq truststore add --ca-cert <file>`).
 
-## 1. Generate the certificate on the tenant
+#### Generate the certificate on the tenant
 
 1. Sign in to the FortiCloud portal, open your FortiSOC account, and click **WebSSH**. Sign in with the WebSSH login.
 2. Generate the pair, named after the agent:
@@ -79,7 +115,7 @@ name. A certificate from your own CA never connects unless an administrator adds
    cat ~/agent-certs/<agent-name>/client-key.pem
    ```
 
-## 2. Create the agent
+#### Create the agent
 
 1. Open **Settings > Agent Configurations > Agents** and click **Add**.
 2. **Name:** `<agent-name>`. **Auth Type:** **Certificate Auth**. **Secure Message Exchange:** **Default (Embedded)**.
@@ -95,34 +131,56 @@ name. A certificate from your own CA never connects unless an administrator adds
    ![Add New Agent dialog with the certificate fields, Bash Script installer type and SOC Team as owner](agent-add-certs.png?height=500px)
 
 The new record shows **Certificate Auth** and the certificate you pasted. Its status reads **Remote Node Connected**
-after the agent is installed (step 3).
+after the agent is installed (step 2).
 
 ![Agent record showing Certificate Auth and the certificate](agent-record.png?height=500px)
 
-## 3. Download and run the installer
+{{% /tab %}}
+{{% /tabs %}}
 
-1. In the **Agent Actions** column, open the actions for your agent and click **Download Installer**.
+## 2. Download and run the installer
 
-   ![Agent Actions menu with Download Installer](agent-actions.png?height=500px)
+<!-- step: fsg45-02-installer -->
+1. In the **Agent Actions** column, open the actions for your agent. The menu has **Download Installer** and
+   **Copy Encryption Key**.
 
-2. Leave **Do not install connectors by default** selected. You add connectors later from the Content Hub. Click
-   **Download Installer**. The browser saves `<agent-name>-install.bin`.
+<!-- capture: fsg45-03-agent-actions alt="Agent Actions menu with Download Installer, Update Config, Enable Input Bridge and Copy Encryption Key" -->
+![Agent Actions menu with Download Installer, Update Config, Enable Input Bridge and Copy Encryption Key](fsg45-03-agent-actions.png)
 
-   ![Prepare and Download Agent Installer dialog](agent-download.png?height=400px)
+2. Click **Copy Encryption Key**. FortiSOC shows **Copied to clipboard**. Paste the key somewhere safe for the next
+   steps: the installer asks for it, and it is the agent's own key, so keep it as secret as a password.
 
-3. Copy the file to the Linux host and run it as root:
+<!-- capture: fsg45-04-key-copied alt="Agents list with the Copied to clipboard message after Copy Encryption Key" -->
+![Agents list with the Copied to clipboard message after Copy Encryption Key](fsg45-04-key-copied.png)
+
+3. Open the actions again and click **Download Installer**. Leave **Do not install connectors by default** selected.
+   You add connectors later from the Content Hub. Click **Download Installer**. The browser saves
+   `<agent-name>-install.bin`.
+
+<!-- capture: fsg45-05-download-installer alt="Prepare and Download Agent Installer dialog with Do not install connectors by default selected" -->
+![Prepare and Download Agent Installer dialog with Do not install connectors by default selected](fsg45-05-download-installer.png)
+
+<!-- step: fsg45-03-run-installer -->
+4. Copy the file to the Linux host and run it as root:
 
    ```sh
    sudo bash ./<agent-name>-install.bin
    ```
 
-   The installer asks for nothing. It installs the agent services and their Python packages. It ends with
-   **Agent Deployed Successfully** and then restarts the services.
+   The installer first asks **Enter the shared encryption key (cannot be empty)**. Paste the key from step 2 and press
+   **Enter**. A wrong key gets **Encryption key didn't match. Please try again.**
 
-   ![Installer output ending with Agent Deployed Successfully and restarting services](agent-install.png?height=500px)
+<!-- capture: fsg45-06-installer-key-prompt alt="Installer start with the shared encryption key prompt answered" -->
+![Installer start with the shared encryption key prompt answered](fsg45-06-installer-key-prompt.png)
 
-4. On the host, check that the agent's broker settings point at the certificate files that the installer wrote, and
-   that the certificate is the one you generated:
+   The installer then installs the agent services and their Python packages, which takes a few minutes. It ends with
+   **Agent Deployed Successfully** and restarts the services.
+
+<!-- capture: fsg45-07-installer-done alt="Installer output ending with Agent Deployed Successfully and restarting services" -->
+![Installer output ending with Agent Deployed Successfully and restarting services](fsg45-07-installer-done.png)
+
+5. Optional, for Certificate Auth: on the host, check that the agent's broker settings point at the certificate
+   files that the installer wrote, and that the certificate is the one you generated:
 
    ```sh
    sudo grep -E "authType|clientCertFileName|clientKeyFileName" /opt/cyops/configs/integrations/agent/*.yml
@@ -135,9 +193,11 @@ after the agent is installed (step 3).
 
 ## You are done when
 
+<!-- step: fsg45-04-connected -->
 The agent's row on **Agents** shows **Remote Node Connected**.
 
-![Agents list with the example agent showing Remote Node Connected](agent-connected.png?height=400px)
+<!-- capture: fsg45-08-agent-connected alt="Agents list with the example agent showing Remote Node Connected" -->
+![Agents list with the example agent showing Remote Node Connected](fsg45-08-agent-connected.png)
 
 The agent is ready to run connector actions. Next, see [Configure the FortiGate connector]({{% relref "/45-automation-agent/20-fortigate-connector" %}}) to connect it to your FortiGate.
 
@@ -145,9 +205,10 @@ The agent is ready to run connector actions. Next, see [Configure the FortiGate 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The agent never reaches **Remote Node Connected**, though the host reaches port 5671 | The certificate is not issued by FSRDefaultCA | Generate it with `csadm mq client-certs generate`, or add your CA with `csadm mq truststore add` |
-| **The directory [...] does not exist** | `--target-dir` was not created | Run `mkdir -p` on the directory first |
+| The agent never reaches **Remote Node Connected**, though the host reaches port 5671 (Certificate Auth) | The certificate is not issued by FSRDefaultCA | Generate it with `csadm mq client-certs generate`, or add your CA with `csadm mq truststore add` |
+| **The directory [...] does not exist** (Certificate Auth) | `--target-dir` was not created | Run `mkdir -p` on the directory first |
 | **Configuration Failed** after you replace the pair | The tenant re-checks only when the agent is re-enabled | Disable the agent, then enable it again |
 | **Remote Node Unreachable** after the installer finished | The host cannot reach port 5671, or the agent was not re-enabled after the pair changed | Test with `openssl s_client -connect <region>.fortisoc.forticloud.com:5671`, then disable and enable the agent |
+| The installer repeats **Encryption key didn't match. Please try again.** | The key is from another agent, or it was cut short when you pasted it | Copy it again with **Agent Actions > Copy Encryption Key** for this agent, and paste the whole key |
 | WebSSH says **Fetch web SSH account info failed** | The portal tab lost the selected account | Go back to **Select an account**, choose the account, and click **WebSSH** from that tab |
-| The certificate has expired | The pair is valid for 730 days | Generate a new pair, paste it into the agent record, disable and enable the agent, and run a freshly downloaded installer on the host |
+| The certificate has expired (Certificate Auth) | The pair is valid for 730 days | Generate a new pair, paste it into the agent record, disable and enable the agent, and run a freshly downloaded installer on the host with the agent's encryption key |

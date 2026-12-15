@@ -76,5 +76,7 @@ home = ["HTML", "RSS"]
 defaultMarkdownHandler = "goldmark"
 [markup.goldmark]
 hrefTargetBlank = true
+[markup.goldmark.renderer]
+unsafe = true
 [markup.highlight]
 guessSyntax = true
