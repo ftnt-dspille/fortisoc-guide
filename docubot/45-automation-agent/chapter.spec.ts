@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chapter, env, pollUntil, type StepCtx } from 'docubot';
-import { fortisoc } from 'docubot/products/fortisoc';
+import { fortisoc, fsocPages } from 'docubot/products/fortisoc';
 
 const AGENT = 'basic-agent';
 const SME = 'Default (Embedded)';
@@ -52,11 +52,14 @@ export default chapter('45-automation-agent', {
       const stale = await agentUuid(ctx);
       if (stale) await fsoc.api('DELETE', `/api/3/agents/${stale}`);
       await fsoc.ui.agents.openAgents();
+      await fsoc.shot('fsg45-01-add-basic-agent-list', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Agents', highlight: [fsocPages.locateText(fsoc, 'Add')] });
       const form = await fsoc.ui.agents.fillAddAgentForm(
         { name: AGENT, authType: 'Basic Auth', router: SME },
         {
-          onFilled: () => fsoc.shot('fsg45-01-add-basic-agent', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Basic Auth' }),
-          onFilledLower: () => fsoc.shot('fsg45-02-add-basic-agent-owners', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Bash Script' }),
+          onFilled: () => fsoc.shot('fsg45-01-add-basic-agent-form', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Basic Auth',
+            highlight: [fsocPages.locateText(fsoc, 'Basic Auth'), fsocPages.locateText(fsoc, SME)] }),
+          onFilledLower: () => fsoc.shot('fsg45-01-add-basic-agent-owners', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Bash Script',
+            highlight: [fsocPages.locateText(fsoc, 'Create')] }),
         },
       );
       const created = await fsoc.ui.agents.createAgentFromForm(form);
@@ -68,14 +71,17 @@ export default chapter('45-automation-agent', {
       fs.mkdirSync(WORK, { recursive: true, mode: 0o700 });
       await fsoc.ui.agents.openAgents();
       await fsoc.ui.agents.openAgentActions(AGENT);
-      await fsoc.shot('fsg45-03-agent-actions', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Copy Encryption Key' });
+      await fsoc.shot('fsg45-02-installer-actions', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Copy Encryption Key',
+        highlight: [fsocPages.locateText(fsoc, 'Copy Encryption Key')] });
       // The menu is still open: Copy Encryption Key closes it and leaves the toast.
       const key = await fsoc.ui.agents.copyEncryptionKey(AGENT);
-      await fsoc.shot('fsg45-04-key-copied', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Copied to clipboard' });
+      await fsoc.shot('fsg45-02-installer-key-copied', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Copied to clipboard',
+        highlight: [fsocPages.locateText(fsoc, 'Copied to clipboard')] });
       fs.writeFileSync(KEY_FILE, key, { mode: 0o600 });
       await fsoc.ui.agents.closeCopiedToast();
       await fsoc.ui.agents.openDownloadInstaller(AGENT);
-      await fsoc.shot('fsg45-05-download-installer', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Do not install connectors by default' });
+      await fsoc.shot('fsg45-02-installer-download', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Do not install connectors by default',
+        highlight: [fsocPages.locateText(fsoc, 'Do not install connectors by default'), fsocPages.locateText(fsoc, 'Download Installer')] });
       await fsoc.ui.agents.cancelDownloadInstaller();
       await fsoc.ui.agents.downloadInstaller(AGENT, INSTALLER);
     },
@@ -100,12 +106,14 @@ export default chapter('45-automation-agent', {
         // The picture ends at the success line (plus the line after it): the installer may print service messages later.
         const doneAt = Math.max(0, lines.findIndex((l) => l.includes('Agent Deployed Successfully')));
         const hideKey: Array<[string | RegExp, string]> = [[key, '<encryption-key>']];
-        await ctx.capture.terminal('fsg45-06-installer-key-prompt', lines.slice(0, promptAt + 2).join('\n'), {
+        await ctx.capture.terminal('fsg45-03-run-installer-key-prompt', lines.slice(0, promptAt + 2).join('\n'), {
           title: 'root@agent-host: ~', command, replace: hideKey, highlight: ['Enter the shared encryption key'],
           expect: 'Enter the shared encryption key',
         });
-        await ctx.capture.terminal('fsg45-07-installer-done', lines.slice(Math.max(0, doneAt - 6), doneAt + 2).join('\n'), {
-          title: 'root@agent-host: ~', replace: hideKey, highlight: ['Agent Deployed Successfully'], expect: 'Agent Deployed Successfully',
+        await ctx.capture.terminal('fsg45-03-run-installer-done', lines.slice(Math.max(0, doneAt - 6), doneAt + 2).join('\n'), {
+          title: 'root@agent-host: ~', replace: hideKey, highlight: ['Agent Deployed Successfully'],
+          // The highlighted line OCRs less cleanly than plain text: match the words loosely.
+          expect: /Deployed\s*Succ/i,
         });
         return { code, done: lines.some((l) => l.includes('Agent Deployed Successfully')) };
       },
@@ -115,7 +123,8 @@ export default chapter('45-automation-agent', {
     'fsg45-04-connected': async (ctx) => {
       const fsoc = await ctx.open(fortisoc, 'fsoc');
       await fsoc.ui.agents.waitAgentStatus(AGENT, 'Remote Node Connected', 300_000);
-      await fsoc.shot('fsg45-08-agent-connected', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Remote Node Connected' });
+      await fsoc.shot('fsg45-04-connected', { contrastSkip: AGENT_CHROME_SKIP, expect: 'Remote Node Connected',
+        highlight: [fsocPages.locateText(fsoc, AGENT)] });
     },
   },
 });

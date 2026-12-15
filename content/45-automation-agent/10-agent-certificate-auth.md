@@ -64,17 +64,21 @@ Connector traffic is separate. The SSH connector, for example, reaches its targe
 
 <!-- step: fsg45-01-add-basic-agent -->
 1. Open **Settings > Agent Configurations > Agents** and click **Add**.
+
+<!-- capture: fsg45-01-add-basic-agent-list alt="Agents list with the Add button" -->
+![Agents list with the Add button](fsg45-01-add-basic-agent-list.png)
+
 2. **Name:** `<agent-name>`. **Auth Type:** **Basic Auth**. **Secure Message Exchange:** **Default (Embedded)**.
 
-<!-- capture: fsg45-01-add-basic-agent alt="Add New Agent dialog with the agent name, Basic Auth and Default (Embedded) selected" -->
-![Add New Agent dialog with the agent name, Basic Auth and Default (Embedded) selected](fsg45-01-add-basic-agent.png)
+<!-- capture: fsg45-01-add-basic-agent-form alt="Add New Agent dialog with the agent name, Basic Auth and Default (Embedded) selected" -->
+![Add New Agent dialog with the agent name, Basic Auth and Default (Embedded) selected](fsg45-01-add-basic-agent-form.png)
 
 3. Scroll down. Leave **Client Certificate** and **Client Key** empty: FortiSOC generates them. Leave
    **Installer Type** on **Bash Script**. Check that **Owners** lists at least one of your teams. If no team owns the
    agent, you can lose access to its settings after you create it. Click **Create**.
 
-<!-- capture: fsg45-02-add-basic-agent-owners alt="Lower half of the Add New Agent dialog with empty certificate fields, Bash Script installer type and SOC Team as owner" -->
-![Lower half of the Add New Agent dialog with empty certificate fields, Bash Script installer type and SOC Team as owner](fsg45-02-add-basic-agent-owners.png)
+<!-- capture: fsg45-01-add-basic-agent-owners alt="Lower half of the Add New Agent dialog with empty certificate fields, Bash Script installer type and SOC Team as owner" -->
+![Lower half of the Add New Agent dialog with empty certificate fields, Bash Script installer type and SOC Team as owner](fsg45-01-add-basic-agent-owners.png)
 
 FortiSOC creates the agent's broker user name and password. The installer you download in step 2 carries them, so you
 type no password on the host. The new agent's row reads **Awaiting Remote Node Connection** until you install it.
@@ -144,21 +148,21 @@ after the agent is installed (step 2).
 1. In the **Agent Actions** column, open the actions for your agent. The menu has **Download Installer** and
    **Copy Encryption Key**.
 
-<!-- capture: fsg45-03-agent-actions alt="Agent Actions menu with Download Installer, Update Config, Enable Input Bridge and Copy Encryption Key" -->
-![Agent Actions menu with Download Installer, Update Config, Enable Input Bridge and Copy Encryption Key](fsg45-03-agent-actions.png)
+<!-- capture: fsg45-02-installer-actions alt="Agent Actions menu with Download Installer, Update Config, Enable Input Bridge and Copy Encryption Key" -->
+![Agent Actions menu with Download Installer, Update Config, Enable Input Bridge and Copy Encryption Key](fsg45-02-installer-actions.png)
 
 2. Click **Copy Encryption Key**. FortiSOC shows **Copied to clipboard**. Paste the key somewhere safe for the next
    steps: the installer asks for it, and it is the agent's own key, so keep it as secret as a password.
 
-<!-- capture: fsg45-04-key-copied alt="Agents list with the Copied to clipboard message after Copy Encryption Key" -->
-![Agents list with the Copied to clipboard message after Copy Encryption Key](fsg45-04-key-copied.png)
+<!-- capture: fsg45-02-installer-key-copied alt="Agents list with the Copied to clipboard message after Copy Encryption Key" -->
+![Agents list with the Copied to clipboard message after Copy Encryption Key](fsg45-02-installer-key-copied.png)
 
 3. Open the actions again and click **Download Installer**. Leave **Do not install connectors by default** selected.
    You add connectors later from the Content Hub. Click **Download Installer**. The browser saves
    `<agent-name>-install.bin`.
 
-<!-- capture: fsg45-05-download-installer alt="Prepare and Download Agent Installer dialog with Do not install connectors by default selected" -->
-![Prepare and Download Agent Installer dialog with Do not install connectors by default selected](fsg45-05-download-installer.png)
+<!-- capture: fsg45-02-installer-download alt="Prepare and Download Agent Installer dialog with Do not install connectors by default selected" -->
+![Prepare and Download Agent Installer dialog with Do not install connectors by default selected](fsg45-02-installer-download.png)
 
 <!-- step: fsg45-03-run-installer -->
 4. Copy the file to the Linux host and run it as root:
@@ -170,14 +174,14 @@ after the agent is installed (step 2).
    The installer first asks **Enter the shared encryption key (cannot be empty)**. Paste the key from step 2 and press
    **Enter**. A wrong key gets **Encryption key didn't match. Please try again.**
 
-<!-- capture: fsg45-06-installer-key-prompt alt="Installer start with the shared encryption key prompt answered" -->
-![Installer start with the shared encryption key prompt answered](fsg45-06-installer-key-prompt.png)
+<!-- capture: fsg45-03-run-installer-key-prompt alt="Installer start with the shared encryption key prompt answered" -->
+![Installer start with the shared encryption key prompt answered](fsg45-03-run-installer-key-prompt.png)
 
    The installer then installs the agent services and their Python packages, which takes a few minutes. It ends with
    **Agent Deployed Successfully** and restarts the services.
 
-<!-- capture: fsg45-07-installer-done alt="Installer output ending with Agent Deployed Successfully and restarting services" -->
-![Installer output ending with Agent Deployed Successfully and restarting services](fsg45-07-installer-done.png)
+<!-- capture: fsg45-03-run-installer-done alt="Installer output ending with Agent Deployed Successfully and restarting services" -->
+![Installer output ending with Agent Deployed Successfully and restarting services](fsg45-03-run-installer-done.png)
 
 5. Optional, for Certificate Auth: on the host, check that the agent's broker settings point at the certificate
    files that the installer wrote, and that the certificate is the one you generated:
@@ -196,8 +200,8 @@ after the agent is installed (step 2).
 <!-- step: fsg45-04-connected -->
 The agent's row on **Agents** shows **Remote Node Connected**.
 
-<!-- capture: fsg45-08-agent-connected alt="Agents list with the example agent showing Remote Node Connected" -->
-![Agents list with the example agent showing Remote Node Connected](fsg45-08-agent-connected.png)
+<!-- capture: fsg45-04-connected alt="Agents list with the example agent showing Remote Node Connected" -->
+![Agents list with the example agent showing Remote Node Connected](fsg45-04-connected.png)
 
 The agent is ready to run connector actions. Next, see [Configure the FortiGate connector]({{% relref "/45-automation-agent/20-fortigate-connector" %}}) to connect it to your FortiGate.
 
