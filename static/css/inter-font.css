@@ -1,0 +1,9 @@
+/* Loaded by custom-header.html; the font path is relative to this file so it works under any mount point. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url('../fonts/Inter-V.ttf');
+}
