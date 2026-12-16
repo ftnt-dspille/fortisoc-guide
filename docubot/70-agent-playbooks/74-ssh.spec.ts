@@ -284,7 +284,7 @@ export default chapter('70-agent-playbooks', {
       // object itself would enter the ledger stringified ('[object Object]') and no cleanup could
       // ever address it.
       const alertId = await ctx.scratch.create('alerts', ALERT_NAME, async () => {
-        const created = await fsoc.records.create<{ '@id'?: string; uuid?: string }>('alerts', {
+        const created = await fsoc.records.create('alerts', {
           name: ALERT_NAME,
           severity,
           state: extracted,
