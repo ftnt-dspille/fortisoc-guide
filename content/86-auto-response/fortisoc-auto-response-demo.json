@@ -1,0 +1,3354 @@
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "FortiSOC Auto-Response Demo",
+      "description": "Generate a sample alert, respond to it automatically on a FortiGate or a FortiEDR endpoint (with optional analyst approval), and undo any response with one click.\n",
+      "visible": true,
+      "image": null,
+      "uuid": "adec2137-26ed-5da9-968b-1460a0fcfe27",
+      "recordTags": [],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "Demo: Generate Sample Alert",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Create a demo alert for one of the three auto-response scenarios.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/95deb109-4391-5848-8d3c-47646d3f9f7b",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Demo: Generate Sample Alert",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "f41b81b8-5963-5565-824e-76631139200d",
+                "inputVariables": [
+                  {
+                    "name": "scenario",
+                    "type": "array",
+                    "label": "Scenario",
+                    "title": "Dynamic List",
+                    "usable": true,
+                    "tooltip": "",
+                    "dataType": "dynamicList",
+                    "formType": "dynamicList",
+                    "required": true,
+                    "collection": false,
+                    "_expanded": true,
+                    "templateUrl": "app/components/form/fields/dynamicList.html",
+                    "defaultValue": "Malicious IP",
+                    "_previousName": "",
+                    "playbookField": true,
+                    "jinjaExpressionView": true,
+                    "useRecordFieldDefault": false,
+                    "requiredCondition": "required",
+                    "_addRequiredConditions": true,
+                    "options": [
+                      "Malicious IP",
+                      "Compromised Host",
+                      "FortiOS PSIRT"
+                    ],
+                    "searchable": false,
+                    "mmdUpdate": true,
+                    "lengthConstraint": true,
+                    "allowedGridColumn": false
+                  }
+                ],
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "scenario": "{{vars.request.data[\"scenario\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "95deb109-4391-5848-8d3c-47646d3f9f7b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Alert Values",
+              "description": null,
+              "arguments": {
+                "scenario": "{{ vars.input.params.scenario | default('Malicious IP', true) }}",
+                "bad_ip": "203.0.113.{{ range(10, 250) | random }}",
+                "edr_host": "ubuntu",
+                "fixed_version": "v7.6.9",
+                "nonce": "{{ range(10000, 99999) | random }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "de26a111-5c6f-56b3-9444-49366caf925e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Which Scenario",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Compromised Host",
+                    "condition": "{{ vars.scenario == 'Compromised Host' }}",
+                    "step_iri": "/api/3/workflow_steps/9f96bd28-4c8f-57bb-b399-c19836112612",
+                    "step_name": "Create Host Alert"
+                  },
+                  {
+                    "option": "FortiOS PSIRT",
+                    "condition": "{{ vars.scenario == 'FortiOS PSIRT' }}",
+                    "step_iri": "/api/3/workflow_steps/045742a0-31d6-501b-8473-5ae4390675ef",
+                    "step_name": "Create PSIRT Alert"
+                  },
+                  {
+                    "option": "Malicious IP",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/b21e1ed9-3900-5edb-adc0-c56467d26b31",
+                    "step_name": "Create IP Alert"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "6a148711-710a-542d-a412-400d45d3a814"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create IP Alert",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "name": "Malicious IP: outbound connections to {{ vars.bad_ip }}",
+                  "severity": "{{ \"Severity\" | picklist(\"High\", \"@id\") }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Open\", \"@id\") }}",
+                  "source": "FortiSOC Auto-Response Demo",
+                  "sourceId": "ar-demo-ip-{{ vars.bad_ip }}-{{ vars.nonce }}",
+                  "sourceIp": "10.10.10.50",
+                  "destinationIp": "{{ vars.bad_ip }}",
+                  "destinationPort": "443",
+                  "description": "<p>An internal workstation (10.10.10.50) made repeated HTTPS connections to <strong>{{ vars.bad_ip }}</strong>, an address FortiGuard lists as malicious. Auto-response blocks it on the FortiGate.</p><p>Demo alert. Undo with <strong>Undo Auto-Response</strong>, or reset everything with <strong>Demo: Reset Scenario</strong>.</p>\n"
+                },
+                "collection": "/api/3/alerts"
+              },
+              "status": null,
+              "top": "510",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "b21e1ed9-3900-5edb-adc0-c56467d26b31"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Host Alert",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "name": "Compromised Host: malware execution on {{ vars.edr_host }}",
+                  "severity": "{{ \"Severity\" | picklist(\"Critical\", \"@id\") }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Open\", \"@id\") }}",
+                  "source": "FortiSOC Auto-Response Demo",
+                  "sourceId": "ar-demo-host-{{ vars.edr_host }}-{{ vars.nonce }}",
+                  "computerName": "{{ vars.edr_host }}",
+                  "hostName": "{{ vars.edr_host }}",
+                  "description": "<p>FortiEDR blocked a malicious process on <strong>{{ vars.edr_host }}</strong> and the host keeps beaconing. Auto-response isolates it from the network with FortiEDR.</p> <p>Demo alert. Undo with <strong>Undo Auto-Response</strong>.</p>\n"
+                },
+                "collection": "/api/3/alerts"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "9f96bd28-4c8f-57bb-b399-c19836112612"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create PSIRT Alert",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "name": "FortiOS PSIRT: FortiGate below fixed version {{ vars.fixed_version }}",
+                  "severity": "{{ \"Severity\" | picklist(\"High\", \"@id\") }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Open\", \"@id\") }}",
+                  "source": "FortiSOC Auto-Response Demo",
+                  "sourceId": "ar-demo-psirt-{{ vars.nonce }}",
+                  "sourcedata": "#AR {{ {\"psirt\": {\"advisory\": \"DEMO-PSIRT-0001\", \"fixed_version\": vars.fixed_version}} | tojson }}",
+                  "description": "<p>Demo PSIRT advisory <strong>DEMO-PSIRT-0001</strong>: FortiOS releases before <strong>{{ vars.fixed_version }}</strong> are affected. Auto-response upgrades the FortiGate to the fixed release from FortiGuard, after an analyst approves (the firmware playbook ships with approval on).</p><p>Demo advisory, not a real one. Undo with <strong>Undo Auto-Response</strong>: it downgrades to the version recorded before the upgrade.</p>\n"
+                },
+                "collection": "/api/3/alerts"
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "045742a0-31d6-501b-8473-5ae4390675ef"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f7d8958a-da21-5b6e-996f-09c16fc891c2"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Alert Values",
+              "targetStep": "/api/3/workflow_steps/de26a111-5c6f-56b3-9444-49366caf925e",
+              "sourceStep": "/api/3/workflow_steps/95deb109-4391-5848-8d3c-47646d3f9f7b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "41d3fdeb-5e25-5a0b-9eb6-729c1bc8be97"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Alert Values -> Which Scenario",
+              "targetStep": "/api/3/workflow_steps/6a148711-710a-542d-a412-400d45d3a814",
+              "sourceStep": "/api/3/workflow_steps/de26a111-5c6f-56b3-9444-49366caf925e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a7f97ad3-4830-5882-962d-5d9ddc431f39"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Which Scenario -> Create Host Alert",
+              "targetStep": "/api/3/workflow_steps/9f96bd28-4c8f-57bb-b399-c19836112612",
+              "sourceStep": "/api/3/workflow_steps/6a148711-710a-542d-a412-400d45d3a814",
+              "label": "Compromised Host",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f8a5bcc9-eed7-5100-8327-9b76d208f6c7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Which Scenario -> Create PSIRT Alert",
+              "targetStep": "/api/3/workflow_steps/045742a0-31d6-501b-8473-5ae4390675ef",
+              "sourceStep": "/api/3/workflow_steps/6a148711-710a-542d-a412-400d45d3a814",
+              "label": "FortiOS PSIRT",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5244e6e0-b038-5e76-81f4-51a5c2a52c5f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Which Scenario -> Create IP Alert",
+              "targetStep": "/api/3/workflow_steps/b21e1ed9-3900-5edb-adc0-c56467d26b31",
+              "sourceStep": "/api/3/workflow_steps/6a148711-710a-542d-a412-400d45d3a814",
+              "label": "Malicious IP",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f39eb0fe-d11d-5658-b010-36d195f0b86f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create IP Alert -> Done",
+              "targetStep": "/api/3/workflow_steps/f7d8958a-da21-5b6e-996f-09c16fc891c2",
+              "sourceStep": "/api/3/workflow_steps/b21e1ed9-3900-5edb-adc0-c56467d26b31",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5d3c8837-e436-5d23-9555-fcacf1194f43"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create Host Alert -> Done",
+              "targetStep": "/api/3/workflow_steps/f7d8958a-da21-5b6e-996f-09c16fc891c2",
+              "sourceStep": "/api/3/workflow_steps/9f96bd28-4c8f-57bb-b399-c19836112612",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "10675642-0e9c-51df-9e12-1de6ee215087"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create PSIRT Alert -> Done",
+              "targetStep": "/api/3/workflow_steps/f7d8958a-da21-5b6e-996f-09c16fc891c2",
+              "sourceStep": "/api/3/workflow_steps/045742a0-31d6-501b-8473-5ae4390675ef",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "049ef7f8-4f8a-52f9-81b9-5125c3c51f91"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Alert Values",
+              "description": "Malicious IP uses TEST-NET-3 (203.0.113.0/24), never routable, so the block can never cut real traffic. edr_host is the FortiEDR collector the demo may isolate. The PSIRT values describe a demo advisory, not a real one.\n",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "1220",
+              "height": "138",
+              "width": "440",
+              "uuid": "003ff6e2-eb5e-50fd-a320-317cceaa31b7",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "38284b97-9360-5676-ac8c-867fb5f38808",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Auto: Block Malicious IP",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Block the alert's destination IP on the FortiGate, confirm it on the ban list.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/4174c149-2bd0-5323-bd28-2fa08c903c3d",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "On Malicious IP Alert",
+              "description": null,
+              "arguments": {
+                "resource": "alerts",
+                "resources": [
+                  "alerts"
+                ],
+                "step_variables": {
+                  "input": {
+                    "records": [
+                      "{{vars.input.records[0]}}"
+                    ]
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "__triggerLimit": true,
+                "fieldbasedtrigger": {
+                  "sort": [],
+                  "limit": 30,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "source",
+                      "value": "FortiSOC Auto-Response Demo",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    },
+                    {
+                      "type": "primitive",
+                      "field": "name",
+                      "value": "Malicious IP:%",
+                      "operator": "like",
+                      "_operator": "like"
+                    }
+                  ]
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/ea155646-3821-4542-9702-b246da430a8d",
+              "group": null,
+              "uuid": "4174c149-2bd0-5323-bd28-2fa08c903c3d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Response Settings",
+              "description": null,
+              "arguments": {
+                "require_approval": false,
+                "block_ttl": "1 Day",
+                "ip": "{{ vars.input.records[0].destinationIp | default('', true) | trim }}",
+                "alert": "{{ vars.input.records[0]['@id'] }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "4d67df57-5d3a-577c-ae1c-1ac69362b193"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approval Needed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Ask an analyst",
+                    "condition": "{{ vars.require_approval | string | lower == 'true' }}",
+                    "step_iri": "/api/3/workflow_steps/769f0309-b801-542e-81cf-0eab00da6472",
+                    "step_name": "Approve Block"
+                  },
+                  {
+                    "option": "Automatic",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c1ba14e2-fc2e-56e1-a846-6528301b77f5",
+                    "step_name": "Block On FortiGate"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "187cf783-ffbf-5c13-a000-120587b4f96d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Block",
+              "description": "Auto-response wants to ban **{{ vars.ip }}** for {{ vars.block_ttl }}.",
+              "arguments": {
+                "is_approval": true,
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Block {{ vars.ip }} on the FortiGate?",
+                    "description": "Auto-response wants to ban **{{ vars.ip }}** for {{ vars.block_ttl }}.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Block",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/c1ba14e2-fc2e-56e1-a846-6528301b77f5"
+                    },
+                    {
+                      "option": "Do Not Block",
+                      "step_iri": "/api/3/workflow_steps/a447993d-9f90-5b3c-b5d4-e0429c3b106b"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/a19333c2-c822-11ed-afa1-0242ac120002",
+              "group": null,
+              "uuid": "769f0309-b801-542e-81cf-0eab00da6472"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Declined Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Auto-response declined by the analyst.</b> {{ vars.ip }} was not blocked.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "640",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "a447993d-9f90-5b3c-b5d4-e0429c3b106b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done Declined",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "4472da5d-7cf8-54af-a9de-9d701961aa15"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block On FortiGate",
+              "description": null,
+              "arguments": {
+                "connector": "fortigate-firewall",
+                "operation": "block_ip_new",
+                "config": "e6fbef36-2ad8-465d-8667-c052de6d85b7",
+                "params": {
+                  "method": "Quarantine Based",
+                  "ip_addresses": "{{ vars.ip }}",
+                  "time_to_live": "{{ vars.block_ttl }}",
+                  "vdom": ""
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "5.5.0",
+                "name": "Fortinet FortiGate",
+                "operationTitle": "Block IP Address",
+                "step_variables": []
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c1ba14e2-fc2e-56e1-a846-6528301b77f5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Verify On Device",
+              "description": null,
+              "arguments": {
+                "connector": "fortigate-firewall",
+                "operation": "get_blocked_ip",
+                "config": "e6fbef36-2ad8-465d-8667-c052de6d85b7",
+                "params": {
+                  "method": "Quarantine Based",
+                  "vdom": ""
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "5.5.0",
+                "name": "Fortinet FortiGate",
+                "operationTitle": "Get Blocked IP Addresses",
+                "step_variables": []
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "9c1e1c9c-0036-58a5-b8ab-94412b3d7a2b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Landed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "On the ban list",
+                    "condition": "{{ vars.ip in (vars.steps.Verify_On_Device.data.result | default([]) | json_query('[].results[].ip_address')) }}",
+                    "step_iri": "/api/3/workflow_steps/0d781785-cb71-5fb2-ab51-fa3ae2958e72",
+                    "step_name": "Record Block"
+                  },
+                  {
+                    "option": "Not on the ban list",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/48bb60c2-a59d-542c-b7d8-04ee154220a0",
+                    "step_name": "Failed Comment"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "84fb7a14-696c-5a18-844a-4849c705099e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Block",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "sourcedata": "#AR {{ {\"auto_response\": {\"action\": \"block_ip\", \"ip\": vars.ip, \"undone\": false}} | tojson }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Investigating\", \"@id\") }}"
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.alert }}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "0d781785-cb71-5fb2-ab51-fa3ae2958e72"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Blocked Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Auto-response: {{ vars.ip }} blocked on the FortiGate</b> and confirmed on its ban list (TTL {{ vars.block_ttl }}).</p> <p>To reverse it, run <b>Undo Auto-Response</b> on this alert.</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "4c5a52c4-44e4-578f-8b96-5a2f22ed89d5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Failed Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Block NOT confirmed.</b> {{ vars.ip }} is not on the FortiGate ban list after the block call. Check the agent is connected and the FortiGate configuration's health check.</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "48bb60c2-a59d-542c-b7d8-04ee154220a0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1290",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f7ae017c-2177-5c6c-9bef-fb4da8b5a28d"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "On Malicious IP Alert -> Response Settings",
+              "targetStep": "/api/3/workflow_steps/4d67df57-5d3a-577c-ae1c-1ac69362b193",
+              "sourceStep": "/api/3/workflow_steps/4174c149-2bd0-5323-bd28-2fa08c903c3d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d85f0969-c3fe-5450-b575-9f06c5455fea"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Response Settings -> Approval Needed",
+              "targetStep": "/api/3/workflow_steps/187cf783-ffbf-5c13-a000-120587b4f96d",
+              "sourceStep": "/api/3/workflow_steps/4d67df57-5d3a-577c-ae1c-1ac69362b193",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "942afc26-4c45-571d-96a1-8fd910a64a4a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approval Needed -> Approve Block",
+              "targetStep": "/api/3/workflow_steps/769f0309-b801-542e-81cf-0eab00da6472",
+              "sourceStep": "/api/3/workflow_steps/187cf783-ffbf-5c13-a000-120587b4f96d",
+              "label": "Ask an analyst",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e0691659-3cf0-52f9-96a8-a31550c5e24a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approval Needed -> Block On FortiGate",
+              "targetStep": "/api/3/workflow_steps/c1ba14e2-fc2e-56e1-a846-6528301b77f5",
+              "sourceStep": "/api/3/workflow_steps/187cf783-ffbf-5c13-a000-120587b4f96d",
+              "label": "Automatic",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ef4dcfbe-5599-5623-a966-231f6061dbd9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Block -> Block On FortiGate",
+              "targetStep": "/api/3/workflow_steps/c1ba14e2-fc2e-56e1-a846-6528301b77f5",
+              "sourceStep": "/api/3/workflow_steps/769f0309-b801-542e-81cf-0eab00da6472",
+              "label": "Block",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d056f5e4-28cc-5e15-b4e5-aff834a2fb1c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Block -> Declined Comment",
+              "targetStep": "/api/3/workflow_steps/a447993d-9f90-5b3c-b5d4-e0429c3b106b",
+              "sourceStep": "/api/3/workflow_steps/769f0309-b801-542e-81cf-0eab00da6472",
+              "label": "Do Not Block",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e3054458-c881-5e80-8459-c8520d13dc0a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Declined Comment -> Done Declined",
+              "targetStep": "/api/3/workflow_steps/4472da5d-7cf8-54af-a9de-9d701961aa15",
+              "sourceStep": "/api/3/workflow_steps/a447993d-9f90-5b3c-b5d4-e0429c3b106b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "be77d8ba-c4d8-5f24-a80d-84016e5791e0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block On FortiGate -> Verify On Device",
+              "targetStep": "/api/3/workflow_steps/9c1e1c9c-0036-58a5-b8ab-94412b3d7a2b",
+              "sourceStep": "/api/3/workflow_steps/c1ba14e2-fc2e-56e1-a846-6528301b77f5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "78358975-1b70-5762-adf1-08a3800d38f0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Verify On Device -> Landed",
+              "targetStep": "/api/3/workflow_steps/84fb7a14-696c-5a18-844a-4849c705099e",
+              "sourceStep": "/api/3/workflow_steps/9c1e1c9c-0036-58a5-b8ab-94412b3d7a2b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2e331521-46d8-532d-ae88-d301e5e404c4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Landed -> Record Block",
+              "targetStep": "/api/3/workflow_steps/0d781785-cb71-5fb2-ab51-fa3ae2958e72",
+              "sourceStep": "/api/3/workflow_steps/84fb7a14-696c-5a18-844a-4849c705099e",
+              "label": "On the ban list",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2d6db1e5-69f1-5d2b-95c5-9355ea5ba9c7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Landed -> Failed Comment",
+              "targetStep": "/api/3/workflow_steps/48bb60c2-a59d-542c-b7d8-04ee154220a0",
+              "sourceStep": "/api/3/workflow_steps/84fb7a14-696c-5a18-844a-4849c705099e",
+              "label": "Not on the ban list",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "85ee252d-17a9-5a20-a526-329d67640bc3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Block -> Blocked Comment",
+              "targetStep": "/api/3/workflow_steps/4c5a52c4-44e4-578f-8b96-5a2f22ed89d5",
+              "sourceStep": "/api/3/workflow_steps/0d781785-cb71-5fb2-ab51-fa3ae2958e72",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "03815eaa-3a5e-5729-b7cc-1ea51c26a42b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Blocked Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/f7ae017c-2177-5c6c-9bef-fb4da8b5a28d",
+              "sourceStep": "/api/3/workflow_steps/4c5a52c4-44e4-578f-8b96-5a2f22ed89d5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4b4dd65d-5365-53bb-82ab-3da791a0fb47"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Failed Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/f7ae017c-2177-5c6c-9bef-fb4da8b5a28d",
+              "sourceStep": "/api/3/workflow_steps/48bb60c2-a59d-542c-b7d8-04ee154220a0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "87922702-87b4-57b5-88ba-75f3e9d5879e"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Response Settings",
+              "description": "require_approval: true makes an analyst approve the block first. block_ttl is how long the FortiGate keeps the ban.\n",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "540",
+              "height": "94",
+              "width": "440",
+              "uuid": "c81b2b46-9a71-5b11-9286-cd23b8c557af",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "40c89752-ce49-5325-95c5-d0ef82213a26",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Auto: Isolate Endpoint",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Isolate the alert's host with FortiEDR, confirm it on the collector list.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/7ce1bdbb-01da-5996-9c64-2e69f548ac45",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "On Compromised Host Alert",
+              "description": null,
+              "arguments": {
+                "resource": "alerts",
+                "resources": [
+                  "alerts"
+                ],
+                "step_variables": {
+                  "input": {
+                    "records": [
+                      "{{vars.input.records[0]}}"
+                    ]
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "__triggerLimit": true,
+                "fieldbasedtrigger": {
+                  "sort": [],
+                  "limit": 30,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "source",
+                      "value": "FortiSOC Auto-Response Demo",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    },
+                    {
+                      "type": "primitive",
+                      "field": "name",
+                      "value": "Compromised Host:%",
+                      "operator": "like",
+                      "_operator": "like"
+                    }
+                  ]
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/ea155646-3821-4542-9702-b246da430a8d",
+              "group": null,
+              "uuid": "7ce1bdbb-01da-5996-9c64-2e69f548ac45"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Response Settings",
+              "description": null,
+              "arguments": {
+                "require_approval": false,
+                "host": "{{ vars.input.records[0].computerName | default('', true) | trim }}",
+                "alert": "{{ vars.input.records[0]['@id'] }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "0080ed08-9f9b-50ba-9b70-02a897b748d9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approval Needed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Ask an analyst",
+                    "condition": "{{ vars.require_approval | string | lower == 'true' }}",
+                    "step_iri": "/api/3/workflow_steps/e0ad320d-1635-5327-a7ef-dc03229caf67",
+                    "step_name": "Approve Isolation"
+                  },
+                  {
+                    "option": "Automatic",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c55a60ed-43db-5fdd-a299-6b4209dadcea",
+                    "step_name": "Isolate With FortiEDR"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "e79511e1-48b7-5665-9e2d-6bbd56071485"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Isolation",
+              "description": "Auto-response wants to cut **{{ vars.host }}** off the network.",
+              "arguments": {
+                "is_approval": true,
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Isolate {{ vars.host }} with FortiEDR?",
+                    "description": "Auto-response wants to cut **{{ vars.host }}** off the network.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Isolate",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/c55a60ed-43db-5fdd-a299-6b4209dadcea"
+                    },
+                    {
+                      "option": "Do Not Isolate",
+                      "step_iri": "/api/3/workflow_steps/47e1afeb-ce5d-59fa-943c-76942b6b66a6"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/a19333c2-c822-11ed-afa1-0242ac120002",
+              "group": null,
+              "uuid": "e0ad320d-1635-5327-a7ef-dc03229caf67"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Declined Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Auto-response declined by the analyst.</b> {{ vars.host }} was not isolated.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "640",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "47e1afeb-ce5d-59fa-943c-76942b6b66a6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done Declined",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5a22dc69-92c1-57c9-929d-4667cefdcbfe"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Isolate With FortiEDR",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortiedr",
+                "operation": "isolate_collector",
+                "config": "825e4d5d-eebd-40b0-840d-ea28207410b5",
+                "params": {
+                  "type": "Name",
+                  "devices": "{{ vars.host }}"
+                },
+                "version": "2.1.0",
+                "name": "Fortinet FortiEDR",
+                "operationTitle": "Isolate Collector",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c55a60ed-43db-5fdd-a299-6b4209dadcea"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Verify Isolation",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortiedr",
+                "operation": "get_collector_list",
+                "config": "825e4d5d-eebd-40b0-840d-ea28207410b5",
+                "params": {
+                  "type": "Name",
+                  "devices": "{{ vars.host }}"
+                },
+                "step_variables": {
+                  "edr_state": "{% set c = (vars.steps.Verify_Isolation.data | default([]) | selectattr('name', 'equalto', vars.host) | list) %}{% if c %}{{ c[0].state }} {{ c[0].stateAdditionalInfo | default('', true) }}{% endif %}"
+                },
+                "version": "2.1.0",
+                "name": "Fortinet FortiEDR",
+                "operationTitle": "Get Collector List",
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "5bde2151-fb90-5bfa-9ec8-5b6bdfac77ff"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Isolated",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Isolation recorded",
+                    "condition": "{{ 'isolat' in (vars.edr_state | lower) }}",
+                    "step_iri": "/api/3/workflow_steps/9e92cb1e-b85b-50bf-ae3b-b7fa2a039fc9",
+                    "step_name": "Record Isolation"
+                  },
+                  {
+                    "option": "Not isolated",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/027d5a50-60cc-5853-b6f4-281cb463d3c3",
+                    "step_name": "Failed Comment"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "6e8f28ae-ae99-5091-9d92-0cc8efda517a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Isolation",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "sourcedata": "#AR {{ {\"auto_response\": {\"action\": \"isolate_host\", \"host\": vars.host, \"undone\": false}} | tojson }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Investigating\", \"@id\") }}"
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.alert }}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "9e92cb1e-b85b-50bf-ae3b-b7fa2a039fc9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Isolated Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Auto-response: {{ vars.host }} isolated with FortiEDR.</b> Collector state: {{ vars.edr_state }}.</p> <p>To release it, run <b>Undo Auto-Response</b> on this alert.</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "70e5b1ae-a474-5548-81ac-0cfb1fa04cd4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Failed Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Isolation NOT confirmed.</b> FortiEDR does not show {{ vars.host }} as isolated (state: {{ vars.edr_state or 'no such collector' }}).</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "027d5a50-60cc-5853-b6f4-281cb463d3c3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1290",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f5bde5dd-2984-53a4-860b-fa0e1b9a8787"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "On Compromised Host Alert -> Response Settings",
+              "targetStep": "/api/3/workflow_steps/0080ed08-9f9b-50ba-9b70-02a897b748d9",
+              "sourceStep": "/api/3/workflow_steps/7ce1bdbb-01da-5996-9c64-2e69f548ac45",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ae21a5a2-d704-5a63-8126-8a0f8501eaa4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Response Settings -> Approval Needed",
+              "targetStep": "/api/3/workflow_steps/e79511e1-48b7-5665-9e2d-6bbd56071485",
+              "sourceStep": "/api/3/workflow_steps/0080ed08-9f9b-50ba-9b70-02a897b748d9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c102755a-e99c-5b19-9ac9-4467bb0ad610"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approval Needed -> Approve Isolation",
+              "targetStep": "/api/3/workflow_steps/e0ad320d-1635-5327-a7ef-dc03229caf67",
+              "sourceStep": "/api/3/workflow_steps/e79511e1-48b7-5665-9e2d-6bbd56071485",
+              "label": "Ask an analyst",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1dba99c2-01e6-5f2e-b569-9332d28e3694"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approval Needed -> Isolate With FortiEDR",
+              "targetStep": "/api/3/workflow_steps/c55a60ed-43db-5fdd-a299-6b4209dadcea",
+              "sourceStep": "/api/3/workflow_steps/e79511e1-48b7-5665-9e2d-6bbd56071485",
+              "label": "Automatic",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "eed6c0a5-2246-5758-aa85-30a839071cb0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Isolation -> Isolate With FortiEDR",
+              "targetStep": "/api/3/workflow_steps/c55a60ed-43db-5fdd-a299-6b4209dadcea",
+              "sourceStep": "/api/3/workflow_steps/e0ad320d-1635-5327-a7ef-dc03229caf67",
+              "label": "Isolate",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a6347af2-1fbd-5c06-adba-642f659837ae"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Isolation -> Declined Comment",
+              "targetStep": "/api/3/workflow_steps/47e1afeb-ce5d-59fa-943c-76942b6b66a6",
+              "sourceStep": "/api/3/workflow_steps/e0ad320d-1635-5327-a7ef-dc03229caf67",
+              "label": "Do Not Isolate",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a15caccc-3afe-52ec-80df-a1fc7e25cabd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Declined Comment -> Done Declined",
+              "targetStep": "/api/3/workflow_steps/5a22dc69-92c1-57c9-929d-4667cefdcbfe",
+              "sourceStep": "/api/3/workflow_steps/47e1afeb-ce5d-59fa-943c-76942b6b66a6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "60e5e81e-1735-5bc7-8438-233753643570"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Isolate With FortiEDR -> Verify Isolation",
+              "targetStep": "/api/3/workflow_steps/5bde2151-fb90-5bfa-9ec8-5b6bdfac77ff",
+              "sourceStep": "/api/3/workflow_steps/c55a60ed-43db-5fdd-a299-6b4209dadcea",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e6c95b98-f74e-5d3a-b897-d27cbd812079"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Verify Isolation -> Isolated",
+              "targetStep": "/api/3/workflow_steps/6e8f28ae-ae99-5091-9d92-0cc8efda517a",
+              "sourceStep": "/api/3/workflow_steps/5bde2151-fb90-5bfa-9ec8-5b6bdfac77ff",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ce296667-6885-552e-8d2c-291bc87a49d3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Isolated -> Record Isolation",
+              "targetStep": "/api/3/workflow_steps/9e92cb1e-b85b-50bf-ae3b-b7fa2a039fc9",
+              "sourceStep": "/api/3/workflow_steps/6e8f28ae-ae99-5091-9d92-0cc8efda517a",
+              "label": "Isolation recorded",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0ff9981c-afe1-5166-9f3f-1d4b6b9ca5d7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Isolated -> Failed Comment",
+              "targetStep": "/api/3/workflow_steps/027d5a50-60cc-5853-b6f4-281cb463d3c3",
+              "sourceStep": "/api/3/workflow_steps/6e8f28ae-ae99-5091-9d92-0cc8efda517a",
+              "label": "Not isolated",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7e8ac4aa-b775-592a-90c7-77774d6e5446"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Isolation -> Isolated Comment",
+              "targetStep": "/api/3/workflow_steps/70e5b1ae-a474-5548-81ac-0cfb1fa04cd4",
+              "sourceStep": "/api/3/workflow_steps/9e92cb1e-b85b-50bf-ae3b-b7fa2a039fc9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c9f978bf-0b9f-5759-90e6-89ea2c3ebfc1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Isolated Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/f5bde5dd-2984-53a4-860b-fa0e1b9a8787",
+              "sourceStep": "/api/3/workflow_steps/70e5b1ae-a474-5548-81ac-0cfb1fa04cd4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "47a1a553-5e1b-504e-b00b-144a7fa3c7d7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Failed Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/f5bde5dd-2984-53a4-860b-fa0e1b9a8787",
+              "sourceStep": "/api/3/workflow_steps/027d5a50-60cc-5853-b6f4-281cb463d3c3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b3c00e06-eb58-54d2-bacf-0c51da52a1a7"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Response Settings",
+              "description": "require_approval: true makes an analyst approve the isolation first.\n",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "540",
+              "height": "94",
+              "width": "440",
+              "uuid": "5b7403ec-be65-53e9-9873-4290b4f0c683",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "c63e5f23-2093-5eed-b9c7-d3647dcb862e",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Auto: Patch FortiOS PSIRT",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Upgrade the FortiGate to the advisory's fixed release from FortiGuard, confirm the running version.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/71d30265-21f4-5691-a153-148d6c7f7f5a",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "On PSIRT Alert",
+              "description": null,
+              "arguments": {
+                "resource": "alerts",
+                "resources": [
+                  "alerts"
+                ],
+                "step_variables": {
+                  "input": {
+                    "records": [
+                      "{{vars.input.records[0]}}"
+                    ]
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "__triggerLimit": true,
+                "fieldbasedtrigger": {
+                  "sort": [],
+                  "limit": 30,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "source",
+                      "value": "FortiSOC Auto-Response Demo",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    },
+                    {
+                      "type": "primitive",
+                      "field": "name",
+                      "value": "FortiOS PSIRT:%",
+                      "operator": "like",
+                      "_operator": "like"
+                    }
+                  ]
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/ea155646-3821-4542-9702-b246da430a8d",
+              "group": null,
+              "uuid": "71d30265-21f4-5691-a153-148d6c7f7f5a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Response Settings",
+              "description": null,
+              "arguments": {
+                "require_approval": true,
+                "alert": "{{ vars.input.records[0]['@id'] }}",
+                "fixed_version": "{% set sd = vars.input.records[0].sourcedata %}{% set sd = sd if sd is mapping else ((sd[4:] | from_json) if (sd and sd.startswith('#AR ')) else {}) %}{{ sd.psirt.fixed_version | default('', true) }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "c521e944-91bb-5249-8d4a-cae137b6af44"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Firmware Inventory",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "bdb515f6-770b-4ac0-ad97-8649afa72465",
+                "params": {
+                  "endpoint": "/api/v2/monitor/system/firmware",
+                  "method": "GET"
+                },
+                "step_variables": {
+                  "current_version": "{{ vars.steps.Firmware_Inventory.data.results.current.version }}",
+                  "image_id": "{% set m = vars.steps.Firmware_Inventory.data.results.available | selectattr('version', 'equalto', vars.fixed_version) | list %}{{ m[0].id if m else '' }}"
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "3bac8206-0e8c-5e08-a774-b5827489a9a6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Vulnerable",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Already fixed",
+                    "condition": "{{ vars.current_version == vars.fixed_version }}",
+                    "step_iri": "/api/3/workflow_steps/68b78929-c71e-5d16-8067-f0f4b74433cd",
+                    "step_name": "Not Affected Comment"
+                  },
+                  {
+                    "option": "No fixed image",
+                    "condition": "{{ not vars.image_id }}",
+                    "step_iri": "/api/3/workflow_steps/0c51e5cb-5983-5758-bb6a-c0f89fe55c8f",
+                    "step_name": "No Image Comment"
+                  },
+                  {
+                    "option": "Needs the patch",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/8fcea01a-f23d-51da-b887-e1a030135f7c",
+                    "step_name": "Approval Needed"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "a20d242d-5f6a-530d-87a8-3879d60e1dd3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not Affected Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Not affected.</b> The FortiGate already runs {{ vars.current_version }}.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "68b78929-c71e-5d16-8067-f0f4b74433cd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Image Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>No upgrade.</b> FortiGuard offers no {{ vars.fixed_version }} image for this FortiGate (it runs {{ vars.current_version }}).</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "0c51e5cb-5983-5758-bb6a-c0f89fe55c8f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approval Needed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Ask an analyst",
+                    "condition": "{{ vars.require_approval | string | lower == 'true' }}",
+                    "step_iri": "/api/3/workflow_steps/ab5a1bf6-ad46-5a8d-b0f5-5ade2b684b03",
+                    "step_name": "Approve Upgrade"
+                  },
+                  {
+                    "option": "Automatic",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/7a022af1-94e1-5f28-a055-cfacd8bfea56",
+                    "step_name": "Upgrade Firmware"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "640",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "8fcea01a-f23d-51da-b887-e1a030135f7c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Approve Upgrade",
+              "description": "The FortiGate runs **{{ vars.current_version }}**, affected by the advisory. The upgrade to **{{ vars.fixed_version }}** comes from FortiGuard and **reboots the FortiGate** (a few minutes of outage).\n",
+              "arguments": {
+                "is_approval": true,
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Upgrade the FortiGate to {{ vars.fixed_version }}?",
+                    "description": "The FortiGate runs **{{ vars.current_version }}**, affected by the advisory. The upgrade to **{{ vars.fixed_version }}** comes from FortiGuard and **reboots the FortiGate** (a few minutes of outage).\n",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Upgrade",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/7a022af1-94e1-5f28-a055-cfacd8bfea56"
+                    },
+                    {
+                      "option": "Not Now",
+                      "step_iri": "/api/3/workflow_steps/0e161b4f-3098-5eba-a054-ce61b7162246"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/a19333c2-c822-11ed-afa1-0242ac120002",
+              "group": null,
+              "uuid": "ab5a1bf6-ad46-5a8d-b0f5-5ade2b684b03"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Declined Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Upgrade declined by the analyst.</b> The FortiGate stays on {{ vars.current_version }}.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "900",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "0e161b4f-3098-5eba-a054-ce61b7162246"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Upgrade Firmware",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "bdb515f6-770b-4ac0-ad97-8649afa72465",
+                "params": {
+                  "endpoint": "/api/v2/monitor/system/firmware/upgrade",
+                  "method": "POST",
+                  "request_body": "{{ {\"source\": \"fortiguard\", \"filename\": vars.image_id} | tojson }}"
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": []
+              },
+              "status": null,
+              "top": "900",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7a022af1-94e1-5f28-a055-cfacd8bfea56"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Upgrade",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "sourcedata": "#AR {{ {\"psirt\": {\"advisory\": \"DEMO-PSIRT-0001\", \"fixed_version\": vars.fixed_version}, \"auto_response\": {\"action\": \"upgrade_firmware\", \"from_version\": vars.current_version, \"to_version\": vars.fixed_version, \"undone\": false}} | tojson }}",
+                  "status": "{{ \"AlertStatus\" | picklist(\"Investigating\", \"@id\") }}"
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.alert }}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "68643be8-9b6d-5ef6-a9db-355139d8cee7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Upgrading Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Auto-response: upgrading the FortiGate</b> from {{ vars.current_version }} to {{ vars.fixed_version }}. It reboots now; the running version is checked when it is back.</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1160",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "ba75b1e1-5dd6-5a9d-9c93-7c46d02f83ba"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Wait For Reboot",
+              "description": null,
+              "arguments": {
+                "type": "TimeBased",
+                "delay": {
+                  "days": 0,
+                  "hours": 0,
+                  "minutes": 4,
+                  "seconds": 0
+                },
+                "rule": {
+                  "actions": [
+                    {
+                      "type": "resume_playbook",
+                      "enabled": true,
+                      "channel_uuid": "e2ce87c2-c55a-11ec-9d64-0242ac120002"
+                    }
+                  ],
+                  "is_active": true,
+                  "event_source": "crudhub"
+                }
+              },
+              "status": null,
+              "top": "1290",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/6832e556-b9c7-497a-babe-feda3bd27dbf",
+              "group": null,
+              "uuid": "5eb6da71-0dd6-5fec-8c8c-93629885da2b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Version",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "bdb515f6-770b-4ac0-ad97-8649afa72465",
+                "ignore_errors": true,
+                "params": {
+                  "endpoint": "/api/v2/monitor/system/firmware",
+                  "method": "GET"
+                },
+                "do_until": {
+                  "condition": "{{ vars.steps.Read_Version.data.results.current.version | default('') == vars.fixed_version }}",
+                  "retries": 20,
+                  "delay": 30
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": []
+              },
+              "status": null,
+              "top": "1420",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "902ef86b-d154-5ca7-954e-3ca9ff10cbdb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Upgraded",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Running the fixed release",
+                    "condition": "{{ (vars.steps.Read_Version.data.results.current.version | default('')) == vars.fixed_version }}",
+                    "step_iri": "/api/3/workflow_steps/bf271ee7-aec3-53b1-9752-e581e25af5b3",
+                    "step_name": "Patched Comment"
+                  },
+                  {
+                    "option": "Not confirmed",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/ec5e7b53-4299-51f5-8e1e-85682de9fc44",
+                    "step_name": "Unconfirmed Comment"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1550",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "2c536d12-bea4-5f45-96f3-5664332983cd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Patched Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Patched: the FortiGate runs {{ vars.fixed_version }}</b> (was {{ vars.current_version }}), read back after the reboot.</p> <p>To roll back, run <b>Undo Auto-Response</b> on this alert.</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1680",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "bf271ee7-aec3-53b1-9752-e581e25af5b3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Unconfirmed Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Upgrade NOT confirmed.</b> After 14 minutes the FortiGate does not report {{ vars.fixed_version }}. Check it on the device.</p>\n",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1680",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "ec5e7b53-4299-51f5-8e1e-85682de9fc44"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1810",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2cb35891-d572-5066-a7e5-431a185d5fb5"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "On PSIRT Alert -> Response Settings",
+              "targetStep": "/api/3/workflow_steps/c521e944-91bb-5249-8d4a-cae137b6af44",
+              "sourceStep": "/api/3/workflow_steps/71d30265-21f4-5691-a153-148d6c7f7f5a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "25356c11-04b3-542a-a033-98b6d102827e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Response Settings -> Firmware Inventory",
+              "targetStep": "/api/3/workflow_steps/3bac8206-0e8c-5e08-a774-b5827489a9a6",
+              "sourceStep": "/api/3/workflow_steps/c521e944-91bb-5249-8d4a-cae137b6af44",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ddbc192c-cf98-533f-9003-9c0690f5d729"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Firmware Inventory -> Vulnerable",
+              "targetStep": "/api/3/workflow_steps/a20d242d-5f6a-530d-87a8-3879d60e1dd3",
+              "sourceStep": "/api/3/workflow_steps/3bac8206-0e8c-5e08-a774-b5827489a9a6",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ad19a59b-093e-566d-a8b8-3d19f7def9be"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Vulnerable -> Not Affected Comment",
+              "targetStep": "/api/3/workflow_steps/68b78929-c71e-5d16-8067-f0f4b74433cd",
+              "sourceStep": "/api/3/workflow_steps/a20d242d-5f6a-530d-87a8-3879d60e1dd3",
+              "label": "Already fixed",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c8c65aee-5423-5afb-ba67-d3bad8ad84db"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Vulnerable -> No Image Comment",
+              "targetStep": "/api/3/workflow_steps/0c51e5cb-5983-5758-bb6a-c0f89fe55c8f",
+              "sourceStep": "/api/3/workflow_steps/a20d242d-5f6a-530d-87a8-3879d60e1dd3",
+              "label": "No fixed image",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "58d40447-cf5d-5258-b95c-8e9c04049b12"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Vulnerable -> Approval Needed",
+              "targetStep": "/api/3/workflow_steps/8fcea01a-f23d-51da-b887-e1a030135f7c",
+              "sourceStep": "/api/3/workflow_steps/a20d242d-5f6a-530d-87a8-3879d60e1dd3",
+              "label": "Needs the patch",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4da859b9-1b4a-5655-86d5-af77dc720b90"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Not Affected Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/2cb35891-d572-5066-a7e5-431a185d5fb5",
+              "sourceStep": "/api/3/workflow_steps/68b78929-c71e-5d16-8067-f0f4b74433cd",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "742382da-1277-5fc4-aa57-bd0b8949bb73"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "No Image Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/2cb35891-d572-5066-a7e5-431a185d5fb5",
+              "sourceStep": "/api/3/workflow_steps/0c51e5cb-5983-5758-bb6a-c0f89fe55c8f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8491ac54-5e9a-5a02-805e-80944fbc58da"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approval Needed -> Approve Upgrade",
+              "targetStep": "/api/3/workflow_steps/ab5a1bf6-ad46-5a8d-b0f5-5ade2b684b03",
+              "sourceStep": "/api/3/workflow_steps/8fcea01a-f23d-51da-b887-e1a030135f7c",
+              "label": "Ask an analyst",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "28c27501-f58e-531f-9215-9920011620b0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approval Needed -> Upgrade Firmware",
+              "targetStep": "/api/3/workflow_steps/7a022af1-94e1-5f28-a055-cfacd8bfea56",
+              "sourceStep": "/api/3/workflow_steps/8fcea01a-f23d-51da-b887-e1a030135f7c",
+              "label": "Automatic",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a9ab81a2-557c-5ad0-b48d-16ef2c6bf0a5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Upgrade -> Upgrade Firmware",
+              "targetStep": "/api/3/workflow_steps/7a022af1-94e1-5f28-a055-cfacd8bfea56",
+              "sourceStep": "/api/3/workflow_steps/ab5a1bf6-ad46-5a8d-b0f5-5ade2b684b03",
+              "label": "Upgrade",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6c3aefee-6167-5ca2-a773-7d318313df11"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Approve Upgrade -> Declined Comment",
+              "targetStep": "/api/3/workflow_steps/0e161b4f-3098-5eba-a054-ce61b7162246",
+              "sourceStep": "/api/3/workflow_steps/ab5a1bf6-ad46-5a8d-b0f5-5ade2b684b03",
+              "label": "Not Now",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ca9f21db-054f-544b-ad0a-655c1e6a627c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Declined Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/2cb35891-d572-5066-a7e5-431a185d5fb5",
+              "sourceStep": "/api/3/workflow_steps/0e161b4f-3098-5eba-a054-ce61b7162246",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e04d3679-2532-5432-9156-9b8ef9e487a7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Upgrade Firmware -> Record Upgrade",
+              "targetStep": "/api/3/workflow_steps/68643be8-9b6d-5ef6-a9db-355139d8cee7",
+              "sourceStep": "/api/3/workflow_steps/7a022af1-94e1-5f28-a055-cfacd8bfea56",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6d14664c-566f-5b9b-bb77-91c4894ed11b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Upgrade -> Upgrading Comment",
+              "targetStep": "/api/3/workflow_steps/ba75b1e1-5dd6-5a9d-9c93-7c46d02f83ba",
+              "sourceStep": "/api/3/workflow_steps/68643be8-9b6d-5ef6-a9db-355139d8cee7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "43194ead-9138-5c28-ac1c-1f27dbad0ff3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Upgrading Comment -> Wait For Reboot",
+              "targetStep": "/api/3/workflow_steps/5eb6da71-0dd6-5fec-8c8c-93629885da2b",
+              "sourceStep": "/api/3/workflow_steps/ba75b1e1-5dd6-5a9d-9c93-7c46d02f83ba",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6ebf0113-30c4-5f27-a7ec-e44c8db5ac9c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Wait For Reboot -> Read Version",
+              "targetStep": "/api/3/workflow_steps/902ef86b-d154-5ca7-954e-3ca9ff10cbdb",
+              "sourceStep": "/api/3/workflow_steps/5eb6da71-0dd6-5fec-8c8c-93629885da2b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e66de7ef-4a67-5e35-b6ae-c93ca2819d7b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Version -> Upgraded",
+              "targetStep": "/api/3/workflow_steps/2c536d12-bea4-5f45-96f3-5664332983cd",
+              "sourceStep": "/api/3/workflow_steps/902ef86b-d154-5ca7-954e-3ca9ff10cbdb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "94f3409c-125b-56e4-b8a9-209c63faa9b6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Upgraded -> Patched Comment",
+              "targetStep": "/api/3/workflow_steps/bf271ee7-aec3-53b1-9752-e581e25af5b3",
+              "sourceStep": "/api/3/workflow_steps/2c536d12-bea4-5f45-96f3-5664332983cd",
+              "label": "Running the fixed release",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "06639dad-cd4c-5486-8997-641799c87c9e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Upgraded -> Unconfirmed Comment",
+              "targetStep": "/api/3/workflow_steps/ec5e7b53-4299-51f5-8e1e-85682de9fc44",
+              "sourceStep": "/api/3/workflow_steps/2c536d12-bea4-5f45-96f3-5664332983cd",
+              "label": "Not confirmed",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "89440ea4-cdaa-5075-bba2-5392c685442d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Patched Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/2cb35891-d572-5066-a7e5-431a185d5fb5",
+              "sourceStep": "/api/3/workflow_steps/bf271ee7-aec3-53b1-9752-e581e25af5b3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "549b9c05-0f92-5966-aa22-52cef823e454"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Unconfirmed Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/2cb35891-d572-5066-a7e5-431a185d5fb5",
+              "sourceStep": "/api/3/workflow_steps/ec5e7b53-4299-51f5-8e1e-85682de9fc44",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "731c18ed-59c2-541b-8aea-de3a265585e8"
+            }
+          ],
+          "groups": [
+            {
+              "@type": "WorkflowGroup",
+              "name": "Note: Response Settings",
+              "description": "require_approval ships ON here: an upgrade reboots the FortiGate. Set it to false for a fully automatic patch.\n",
+              "type": "note",
+              "isCollapsed": false,
+              "hasTriggerStep": false,
+              "hideInLogs": true,
+              "metadata": [],
+              "reusable": false,
+              "top": "250",
+              "left": "540",
+              "height": "94",
+              "width": "440",
+              "uuid": "4241ea16-c295-5085-a9e5-24915b88d6f1",
+              "recordTags": []
+            }
+          ],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "2f6edf19-6b68-5ff6-b230-2b0b67cd9003",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Undo Auto-Response",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Reverse what this alert's auto-response did (the button an analyst clicks).",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/ed58cfa8-e54a-517c-b9b5-3a75acd0da98",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Undo Auto-Response",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "0f771b20-a60c-5748-9026-58fdb1b5fec3",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": false,
+                "singleRecordExecution": true,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "ed58cfa8-e54a-517c-b9b5-3a75acd0da98"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Reverse It",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "alert_iri": "{{ vars.input.records[0]['@id'] }}"
+                },
+                "workflowReference": "/api/3/workflows/25032fe9-a47d-5ca9-8c0d-39071c8a3f71"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "09d31a32-84e5-578f-92ce-5f65302bccc0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f0ea4206-1fab-5fdd-91e0-68bcf6bddef6"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Reverse It",
+              "targetStep": "/api/3/workflow_steps/09d31a32-84e5-578f-92ce-5f65302bccc0",
+              "sourceStep": "/api/3/workflow_steps/ed58cfa8-e54a-517c-b9b5-3a75acd0da98",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "02a14af9-736d-57ef-9045-2a6a0b1bce22"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Reverse It -> Done",
+              "targetStep": "/api/3/workflow_steps/f0ea4206-1fab-5fdd-91e0-68bcf6bddef6",
+              "sourceStep": "/api/3/workflow_steps/09d31a32-84e5-578f-92ce-5f65302bccc0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5be30590-d550-5ad4-9fa4-7f20fb465968"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "651664e5-7cca-5780-8557-2c4ebcbea2c9",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Undo: Reverse One Alert",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Reverse the auto-response recorded on one alert, read back from the device. Called by Undo Auto-Response and Demo Reset Scenario.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "alert_iri"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/d105f023-9095-58d3-9337-04a419f21a39",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "group": null,
+              "uuid": "d105f023-9095-58d3-9337-04a419f21a39"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Load Alert",
+              "description": null,
+              "arguments": {
+                "module": "alerts?$limit=1",
+                "query": {
+                  "sort": [],
+                  "limit": 1,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "uuid",
+                      "value": "{{ vars.input.params.alert_iri.split('/')[-1] }}",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    }
+                  ]
+                },
+                "checkboxFields": false
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928770",
+              "group": null,
+              "uuid": "fa8af016-7ef9-58fa-a458-93eaa6d1c983"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Response",
+              "description": null,
+              "arguments": {
+                "alert": "{{ vars.input.params.alert_iri }}",
+                "ar": "{% set sd = (vars.steps.Load_Alert[0].sourcedata if vars.steps.Load_Alert else '') %}{% set sd = sd if sd is mapping else ((sd[4:] | from_json) if (sd and sd.startswith('#AR ')) else {}) %}{{ sd.auto_response | default({}, true) | tojson }}",
+                "sd_all": "{% set sd = (vars.steps.Load_Alert[0].sourcedata if vars.steps.Load_Alert else '') %}{{ (sd if sd is mapping else ((sd[4:] | from_json) if (sd and sd.startswith('#AR ')) else {})) | tojson }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "83333640-6fda-5337-910b-7b4ea709df3f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "What To Undo",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Already undone",
+                    "condition": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).undone | default(false) | string | lower == 'true' }}",
+                    "step_iri": "/api/3/workflow_steps/4925e523-4041-579c-b56c-3bcba360a664",
+                    "step_name": "Nothing Comment"
+                  },
+                  {
+                    "option": "Unblock IP",
+                    "condition": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).action | default('') == 'block_ip' }}",
+                    "step_iri": "/api/3/workflow_steps/57f81c5d-f952-5520-9872-4ec0397d6509",
+                    "step_name": "Unblock On FortiGate"
+                  },
+                  {
+                    "option": "Release host",
+                    "condition": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).action | default('') == 'isolate_host' }}",
+                    "step_iri": "/api/3/workflow_steps/f7c8a5ec-b87c-59b3-a6af-a89304c4508e",
+                    "step_name": "Release With FortiEDR"
+                  },
+                  {
+                    "option": "Roll back firmware",
+                    "condition": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).action | default('') == 'upgrade_firmware' }}",
+                    "step_iri": "/api/3/workflow_steps/7e078067-7b50-5a4c-88fc-88f34e10b21b",
+                    "step_name": "Firmware Inventory"
+                  },
+                  {
+                    "option": "Nothing recorded",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/4925e523-4041-579c-b56c-3bcba360a664",
+                    "step_name": "Nothing Comment"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "c407acb0-5431-56d3-a9a8-7eb765b6d597"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Nothing Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Nothing to undo.</b> This alert has no auto-response on record, or it was already undone.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "4925e523-4041-579c-b56c-3bcba360a664"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Unblock On FortiGate",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "connector": "fortigate-firewall",
+                "operation": "unblock_ip",
+                "config": "e6fbef36-2ad8-465d-8667-c052de6d85b7",
+                "params": {
+                  "method": "Quarantine Based",
+                  "ip_addresses": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).ip }}",
+                  "vdom": ""
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "5.5.0",
+                "name": "Fortinet FortiGate",
+                "operationTitle": "Unblock IP Address",
+                "step_variables": []
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "57f81c5d-f952-5520-9872-4ec0397d6509"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Verify Unblock",
+              "description": null,
+              "arguments": {
+                "connector": "fortigate-firewall",
+                "operation": "get_blocked_ip",
+                "config": "e6fbef36-2ad8-465d-8667-c052de6d85b7",
+                "params": {
+                  "method": "Quarantine Based",
+                  "vdom": ""
+                },
+                "step_variables": {
+                  "undo_ok": "{% set ips = [] %}{% for v in (vars.steps.Verify_Unblock.data.result | default([])) %}{% for b in (v.results | default([])) %}{% set _ = ips.append(b.ip_address) %}{% endfor %}{% endfor %}{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).ip not in ips }}",
+                  "undo_text": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).ip }} removed from the FortiGate ban list"
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "5.5.0",
+                "name": "Fortinet FortiGate",
+                "operationTitle": "Get Blocked IP Addresses"
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c2cf5515-0cda-54a4-a8df-18bd703e17dc"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Release With FortiEDR",
+              "description": null,
+              "arguments": {
+                "ignore_errors": true,
+                "connector": "fortinet-fortiedr",
+                "operation": "unisolate_collector",
+                "config": "825e4d5d-eebd-40b0-840d-ea28207410b5",
+                "params": {
+                  "type": "Name",
+                  "devices": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).host }}"
+                },
+                "version": "2.1.0",
+                "name": "Fortinet FortiEDR",
+                "operationTitle": "Unisolate Collector",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "f7c8a5ec-b87c-59b3-a6af-a89304c4508e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Verify Release",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortiedr",
+                "operation": "get_collector_list",
+                "config": "825e4d5d-eebd-40b0-840d-ea28207410b5",
+                "params": {
+                  "type": "Name",
+                  "devices": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).host }}"
+                },
+                "step_variables": {
+                  "edr_state": "{% set c = (vars.steps.Verify_Release.data | default([]) | selectattr('name', 'equalto', (vars.ar if vars.ar is mapping else (vars.ar | from_json)).host) | list) %}{% if c %}{{ c[0].state }} {{ c[0].stateAdditionalInfo | default('', true) }}{% endif %}",
+                  "undo_ok": "{% set c = (vars.steps.Verify_Release.data | default([]) | selectattr('name', 'equalto', (vars.ar if vars.ar is mapping else (vars.ar | from_json)).host) | list) %}{{ (c | length > 0) and ('isolat' not in ((c[0].state ~ ' ' ~ (c[0].stateAdditionalInfo or '')) | lower)) }}",
+                  "undo_text": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).host }} released by FortiEDR"
+                },
+                "version": "2.1.0",
+                "name": "Fortinet FortiEDR",
+                "operationTitle": "Get Collector List",
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "a4df9dfc-a9df-5a7a-815d-9e5e4e3cf40a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Firmware Inventory",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "bdb515f6-770b-4ac0-ad97-8649afa72465",
+                "params": {
+                  "endpoint": "/api/v2/monitor/system/firmware",
+                  "method": "GET"
+                },
+                "step_variables": {
+                  "back_to": "{{ (vars.ar if vars.ar is mapping else (vars.ar | from_json)).from_version }}",
+                  "image_id": "{% set m = vars.steps.Firmware_Inventory.data.results.available | selectattr('version', 'equalto', (vars.ar if vars.ar is mapping else (vars.ar | from_json)).from_version) | list %}{{ m[0].id if m else '' }}"
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request"
+              },
+              "status": null,
+              "top": "640",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7e078067-7b50-5a4c-88fc-88f34e10b21b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Image Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Image available",
+                    "condition": "{{ vars.image_id | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/68d80524-e706-5717-904b-6b7cd8e8ef9d",
+                    "step_name": "Downgrade Firmware"
+                  },
+                  {
+                    "option": "No image",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/2bff8c42-f0b9-5e88-b9ef-11a7b2be1ee3",
+                    "step_name": "No Image Comment"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "32771696-e170-57be-8b24-74759dacd5fc"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "No Image Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Roll-back NOT done.</b> FortiGuard offers no {{ vars.back_to }} image for this FortiGate.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "900",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "2bff8c42-f0b9-5e88-b9ef-11a7b2be1ee3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Downgrade Firmware",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "bdb515f6-770b-4ac0-ad97-8649afa72465",
+                "params": {
+                  "endpoint": "/api/v2/monitor/system/firmware/upgrade",
+                  "method": "POST",
+                  "request_body": "{{ {\"source\": \"fortiguard\", \"filename\": vars.image_id} | tojson }}"
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": []
+              },
+              "status": null,
+              "top": "900",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "68d80524-e706-5717-904b-6b7cd8e8ef9d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Rolling Back Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Undo: rolling the FortiGate back to {{ vars.back_to }}.</b> It reboots now.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "5d579485-91f3-544e-99af-00e4bb029318"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Wait For Reboot",
+              "description": null,
+              "arguments": {
+                "type": "TimeBased",
+                "delay": {
+                  "days": 0,
+                  "hours": 0,
+                  "minutes": 4,
+                  "seconds": 0
+                },
+                "rule": {
+                  "actions": [
+                    {
+                      "type": "resume_playbook",
+                      "enabled": true,
+                      "channel_uuid": "e2ce87c2-c55a-11ec-9d64-0242ac120002"
+                    }
+                  ],
+                  "is_active": true,
+                  "event_source": "crudhub"
+                }
+              },
+              "status": null,
+              "top": "1160",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/6832e556-b9c7-497a-babe-feda3bd27dbf",
+              "group": null,
+              "uuid": "3e880979-8d16-5260-9e8c-ea3b9864e491"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Version",
+              "description": null,
+              "arguments": {
+                "connector": "fortigatev2",
+                "operation": "execute_api_request",
+                "config": "bdb515f6-770b-4ac0-ad97-8649afa72465",
+                "ignore_errors": true,
+                "params": {
+                  "endpoint": "/api/v2/monitor/system/firmware",
+                  "method": "GET"
+                },
+                "step_variables": {
+                  "undo_ok": "{{ (vars.steps.Read_Version.data.results.current.version | default('')) == vars.back_to }}",
+                  "undo_text": "the FortiGate runs {{ vars.back_to }} again"
+                },
+                "do_until": {
+                  "condition": "{{ vars.steps.Read_Version.data.results.current.version | default('') == vars.back_to }}",
+                  "retries": 20,
+                  "delay": 30
+                },
+                "agent": "<your agent ID>",
+                "pickFromTenant": false,
+                "version": "1.1.0",
+                "name": "Fortinet FortiGate v2",
+                "operationTitle": "Execute API Request"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ecae79fb-0f39-5d4c-8d04-747fe50bda82"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Undo Landed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Confirmed",
+                    "condition": "{{ vars.undo_ok | string | lower == 'true' }}",
+                    "step_iri": "/api/3/workflow_steps/d9032b8a-7a4d-5bbf-8f64-4fafe410bf8c",
+                    "step_name": "Mark Undone"
+                  },
+                  {
+                    "option": "Not confirmed",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/e70a51db-5db4-596e-8ed3-9f7a06b01202",
+                    "step_name": "Undo Failed Comment"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "97962479-98f7-5b97-ae80-59ffb7307508"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Undone",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "sourcedata": "{% set sd = vars.sd_all if vars.sd_all is mapping else (vars.sd_all | from_json) %}{% set ar = vars.ar if vars.ar is mapping else (vars.ar | from_json) %}{% set _ = ar.update({'undone': true}) %}{% set _ = sd.update({'auto_response': ar}) %}#AR {{ sd | tojson }}"
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.alert }}"
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "d9032b8a-7a4d-5bbf-8f64-4fafe410bf8c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Undone Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Undone:</b> {{ vars.undo_text }}, read back from the device.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1680",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "c1bbfa45-f376-5762-a753-940212e6b1a1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Undo Failed Comment",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "content": "<p><b>Undo NOT confirmed.</b> Expected: {{ vars.undo_text }}. Check the device.</p>",
+                  "alerts": [
+                    "{{ vars.alert }}"
+                  ]
+                },
+                "collection": "/api/3/comments"
+              },
+              "status": null,
+              "top": "1550",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
+              "group": null,
+              "uuid": "e70a51db-5db4-596e-8ed3-9f7a06b01202"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1810",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7ce2c72c-8475-5388-880d-8f809678e7e9"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Load Alert",
+              "targetStep": "/api/3/workflow_steps/fa8af016-7ef9-58fa-a458-93eaa6d1c983",
+              "sourceStep": "/api/3/workflow_steps/d105f023-9095-58d3-9337-04a419f21a39",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "032fb9c8-e0c9-54ae-a786-01bb1458c8c4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Load Alert -> Read Response",
+              "targetStep": "/api/3/workflow_steps/83333640-6fda-5337-910b-7b4ea709df3f",
+              "sourceStep": "/api/3/workflow_steps/fa8af016-7ef9-58fa-a458-93eaa6d1c983",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6cd4e8c8-e921-5d49-84b6-74b29748972b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Response -> What To Undo",
+              "targetStep": "/api/3/workflow_steps/c407acb0-5431-56d3-a9a8-7eb765b6d597",
+              "sourceStep": "/api/3/workflow_steps/83333640-6fda-5337-910b-7b4ea709df3f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a00ed800-b80d-51db-bc84-bb57907e0344"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "What To Undo -> Nothing Comment",
+              "targetStep": "/api/3/workflow_steps/4925e523-4041-579c-b56c-3bcba360a664",
+              "sourceStep": "/api/3/workflow_steps/c407acb0-5431-56d3-a9a8-7eb765b6d597",
+              "label": "Already undone",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "778adbbb-e950-5505-896b-8b939c0285bd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "What To Undo -> Unblock On FortiGate",
+              "targetStep": "/api/3/workflow_steps/57f81c5d-f952-5520-9872-4ec0397d6509",
+              "sourceStep": "/api/3/workflow_steps/c407acb0-5431-56d3-a9a8-7eb765b6d597",
+              "label": "Unblock IP",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "54f2bc3d-9179-530f-9e8c-a01b2c1bff56"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "What To Undo -> Release With FortiEDR",
+              "targetStep": "/api/3/workflow_steps/f7c8a5ec-b87c-59b3-a6af-a89304c4508e",
+              "sourceStep": "/api/3/workflow_steps/c407acb0-5431-56d3-a9a8-7eb765b6d597",
+              "label": "Release host",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "beadbac9-436c-5113-9633-a9d5ecf72175"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "What To Undo -> Firmware Inventory",
+              "targetStep": "/api/3/workflow_steps/7e078067-7b50-5a4c-88fc-88f34e10b21b",
+              "sourceStep": "/api/3/workflow_steps/c407acb0-5431-56d3-a9a8-7eb765b6d597",
+              "label": "Roll back firmware",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "55f4aa26-6e5d-572e-a4b5-5bf2fa68dedc"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "What To Undo -> Nothing Comment",
+              "targetStep": "/api/3/workflow_steps/4925e523-4041-579c-b56c-3bcba360a664",
+              "sourceStep": "/api/3/workflow_steps/c407acb0-5431-56d3-a9a8-7eb765b6d597",
+              "label": "Nothing recorded",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fadc7318-3ac4-52f8-a6e7-19511fad7ea7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Nothing Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/7ce2c72c-8475-5388-880d-8f809678e7e9",
+              "sourceStep": "/api/3/workflow_steps/4925e523-4041-579c-b56c-3bcba360a664",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d44030b2-44c3-5e07-90b0-30afbbce4d9d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Unblock On FortiGate -> Verify Unblock",
+              "targetStep": "/api/3/workflow_steps/c2cf5515-0cda-54a4-a8df-18bd703e17dc",
+              "sourceStep": "/api/3/workflow_steps/57f81c5d-f952-5520-9872-4ec0397d6509",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9f027db5-6b23-570f-84ac-b5d902f294ac"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Verify Unblock -> Undo Landed",
+              "targetStep": "/api/3/workflow_steps/97962479-98f7-5b97-ae80-59ffb7307508",
+              "sourceStep": "/api/3/workflow_steps/c2cf5515-0cda-54a4-a8df-18bd703e17dc",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "becbfdf3-a5fc-5edd-bef0-f976a8d33dc7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Release With FortiEDR -> Verify Release",
+              "targetStep": "/api/3/workflow_steps/a4df9dfc-a9df-5a7a-815d-9e5e4e3cf40a",
+              "sourceStep": "/api/3/workflow_steps/f7c8a5ec-b87c-59b3-a6af-a89304c4508e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "200759fb-5be9-51bc-92e9-fba752900485"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Verify Release -> Undo Landed",
+              "targetStep": "/api/3/workflow_steps/97962479-98f7-5b97-ae80-59ffb7307508",
+              "sourceStep": "/api/3/workflow_steps/a4df9dfc-a9df-5a7a-815d-9e5e4e3cf40a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "82ba1519-c095-5049-b11e-15ea11f19377"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Firmware Inventory -> Image Found",
+              "targetStep": "/api/3/workflow_steps/32771696-e170-57be-8b24-74759dacd5fc",
+              "sourceStep": "/api/3/workflow_steps/7e078067-7b50-5a4c-88fc-88f34e10b21b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f931dbef-c95f-56aa-bad4-039d8ce7b515"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Image Found -> Downgrade Firmware",
+              "targetStep": "/api/3/workflow_steps/68d80524-e706-5717-904b-6b7cd8e8ef9d",
+              "sourceStep": "/api/3/workflow_steps/32771696-e170-57be-8b24-74759dacd5fc",
+              "label": "Image available",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5e458dbe-28fd-52ab-9a3c-ce4ba546d6cf"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Image Found -> No Image Comment",
+              "targetStep": "/api/3/workflow_steps/2bff8c42-f0b9-5e88-b9ef-11a7b2be1ee3",
+              "sourceStep": "/api/3/workflow_steps/32771696-e170-57be-8b24-74759dacd5fc",
+              "label": "No image",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dd6c8e67-75d7-5f6e-aead-bf7269041c16"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "No Image Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/7ce2c72c-8475-5388-880d-8f809678e7e9",
+              "sourceStep": "/api/3/workflow_steps/2bff8c42-f0b9-5e88-b9ef-11a7b2be1ee3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "07d29683-4297-5289-bea7-29ab3607b4da"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Downgrade Firmware -> Rolling Back Comment",
+              "targetStep": "/api/3/workflow_steps/5d579485-91f3-544e-99af-00e4bb029318",
+              "sourceStep": "/api/3/workflow_steps/68d80524-e706-5717-904b-6b7cd8e8ef9d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6413d98d-c7fd-5867-9d36-82d1aaad0f1f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Rolling Back Comment -> Wait For Reboot",
+              "targetStep": "/api/3/workflow_steps/3e880979-8d16-5260-9e8c-ea3b9864e491",
+              "sourceStep": "/api/3/workflow_steps/5d579485-91f3-544e-99af-00e4bb029318",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "027bd276-fd08-564c-8a26-2cc06e5174c1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Wait For Reboot -> Read Version",
+              "targetStep": "/api/3/workflow_steps/ecae79fb-0f39-5d4c-8d04-747fe50bda82",
+              "sourceStep": "/api/3/workflow_steps/3e880979-8d16-5260-9e8c-ea3b9864e491",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5fb2df3f-b0a8-5bc2-be17-411e3aca8390"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Version -> Undo Landed",
+              "targetStep": "/api/3/workflow_steps/97962479-98f7-5b97-ae80-59ffb7307508",
+              "sourceStep": "/api/3/workflow_steps/ecae79fb-0f39-5d4c-8d04-747fe50bda82",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "cf51187c-3a40-5139-82c5-66c3bb6cac5f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Undo Landed -> Mark Undone",
+              "targetStep": "/api/3/workflow_steps/d9032b8a-7a4d-5bbf-8f64-4fafe410bf8c",
+              "sourceStep": "/api/3/workflow_steps/97962479-98f7-5b97-ae80-59ffb7307508",
+              "label": "Confirmed",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e7c59a1b-eb1f-5caa-8011-6daa67da1d91"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Undo Landed -> Undo Failed Comment",
+              "targetStep": "/api/3/workflow_steps/e70a51db-5db4-596e-8ed3-9f7a06b01202",
+              "sourceStep": "/api/3/workflow_steps/97962479-98f7-5b97-ae80-59ffb7307508",
+              "label": "Not confirmed",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0d9bbf38-b032-5d95-af88-c5ff07ca63d5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Undone -> Undone Comment",
+              "targetStep": "/api/3/workflow_steps/c1bbfa45-f376-5762-a753-940212e6b1a1",
+              "sourceStep": "/api/3/workflow_steps/d9032b8a-7a4d-5bbf-8f64-4fafe410bf8c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f88361f2-b6cc-511f-8abf-eb6949937b4a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Undone Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/7ce2c72c-8475-5388-880d-8f809678e7e9",
+              "sourceStep": "/api/3/workflow_steps/c1bbfa45-f376-5762-a753-940212e6b1a1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "47763179-be47-578f-b4b0-2ca6035f67d9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Undo Failed Comment -> Done",
+              "targetStep": "/api/3/workflow_steps/7ce2c72c-8475-5388-880d-8f809678e7e9",
+              "sourceStep": "/api/3/workflow_steps/e70a51db-5db4-596e-8ed3-9f7a06b01202",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "81fe1f2a-5e7a-5d16-94a9-1c99c7761174"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "25032fe9-a47d-5ca9-8c0d-39071c8a3f71",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Demo: Reset Scenario",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Undo every demo alert's response, then close the demo alerts.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797405934,
+          "collection": "/api/3/workflow_collections/adec2137-26ed-5da9-968b-1460a0fcfe27",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/bf65e26d-cf10-5aa1-a88a-6118aa113301",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Demo: Reset Scenario",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "00f8b03a-ab92-552b-92fa-c5d8eb4ad358",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "bf65e26d-cf10-5aa1-a88a-6118aa113301"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Demo Alerts",
+              "description": null,
+              "arguments": {
+                "module": "alerts?$limit=50",
+                "query": {
+                  "sort": [],
+                  "limit": 50,
+                  "logic": "AND",
+                  "filters": [
+                    {
+                      "type": "primitive",
+                      "field": "source",
+                      "value": "FortiSOC Auto-Response Demo",
+                      "operator": "eq",
+                      "_operator": "eq"
+                    },
+                    {
+                      "type": "primitive",
+                      "field": "status.itemValue",
+                      "value": "Closed",
+                      "operator": "neq",
+                      "_operator": "neq"
+                    }
+                  ]
+                },
+                "checkboxFields": false
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928770",
+              "group": null,
+              "uuid": "dbe1394e-27cd-57ca-8b0f-08a694fdf8be"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Undo Each",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "ignore_errors": true,
+                "arguments": {
+                  "alert_iri": "{{ vars.item['@id'] }}"
+                },
+                "workflowReference": "/api/3/workflows/25032fe9-a47d-5ca9-8c0d-39071c8a3f71",
+                "for_each": {
+                  "item": "{{ vars.steps.Find_Demo_Alerts | default([]) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "31fbb5d3-695e-57cb-90b7-29612fab4d0e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Close Each",
+              "description": null,
+              "arguments": {
+                "resource": {
+                  "status": "{{ \"AlertStatus\" | picklist(\"Closed\", \"@id\") }}",
+                  "closureNotes": "Closed by Demo: Reset Scenario after its auto-response was undone."
+                },
+                "collectionType": "/api/3/alerts",
+                "collection": "{{ vars.item['@id'] }}",
+                "for_each": {
+                  "item": "{{ vars.steps.Find_Demo_Alerts | default([]) }}",
+                  "parallel": false,
+                  "condition": ""
+                }
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b593663d-7d13-40ce-a3a3-96dece928722",
+              "group": null,
+              "uuid": "8377c5ba-3d52-5459-926e-63ef0166e6c5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b95b716c-5d10-5c72-b9e1-ce04b94bf136"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Find Demo Alerts",
+              "targetStep": "/api/3/workflow_steps/dbe1394e-27cd-57ca-8b0f-08a694fdf8be",
+              "sourceStep": "/api/3/workflow_steps/bf65e26d-cf10-5aa1-a88a-6118aa113301",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f42a568c-d43b-5b45-9255-cfc5d6e5dce7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Demo Alerts -> Undo Each",
+              "targetStep": "/api/3/workflow_steps/31fbb5d3-695e-57cb-90b7-29612fab4d0e",
+              "sourceStep": "/api/3/workflow_steps/dbe1394e-27cd-57ca-8b0f-08a694fdf8be",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2e3995a6-36f2-5342-beec-a32ca0023632"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Undo Each -> Close Each",
+              "targetStep": "/api/3/workflow_steps/8377c5ba-3d52-5459-926e-63ef0166e6c5",
+              "sourceStep": "/api/3/workflow_steps/31fbb5d3-695e-57cb-90b7-29612fab4d0e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c59dcde1-99e5-5bb2-a3d9-b2f3f0a3e3c6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Close Each -> Done",
+              "targetStep": "/api/3/workflow_steps/b95b716c-5d10-5c72-b9e1-ce04b94bf136",
+              "sourceStep": "/api/3/workflow_steps/8377c5ba-3d52-5459-926e-63ef0166e6c5",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6d2140f1-c87a-5488-8af7-e0dc08fe213d"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "716d1189-3d5a-58ae-9291-b25517a23b2e",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}
