@@ -284,14 +284,16 @@ export default chapter('70-agent-playbooks', {
       // object itself would enter the ledger stringified ('[object Object]') and no cleanup could
       // ever address it.
       const alertId = await ctx.scratch.create('alerts', ALERT_NAME, async () => {
-        const created: any = await fsoc.records.create('alerts', {
+        const created = await fsoc.records.create<{ '@id'?: string; uuid?: string }>('alerts', {
           name: ALERT_NAME,
           severity,
           state: extracted,
           sourceIp: BLOCKED_IP,
           description: 'Repeated outbound HTTPS connections from a developer laptop to an address in a feed-flagged range. Seeded by the 74 picture run; it removes this alert at the end.',
         });
-        return String(created?.['@id'] || created?.uuid || '').split('/').pop() as string;
+        const id = (created['@id'] ?? created.uuid ?? '').split('/').pop();
+        if (!id) throw new Error(`alert ${ALERT_NAME}: the create returned no @id or uuid`);
+        return id;
       });
 
       // The Execute menu: reopen the record until the just-published trigger shows, then require
