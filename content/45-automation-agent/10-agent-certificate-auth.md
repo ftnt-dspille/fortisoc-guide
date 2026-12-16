@@ -110,7 +110,7 @@ name. A certificate from your own CA never connects unless an administrator adds
 
    The command ends with **Successfully generated client certificates**.
 
-   ![Terminal output of csadm mq client-certs generate, ending with Successfully generated client certificates](webssh-generate.png?height=500px)
+   ![Terminal output of csadm mq client-certs generate, ending with Successfully generated client certificates](webssh-generate.png)
 
 3. Show the two files and copy the contents of each one:
 
@@ -124,7 +124,7 @@ name. A certificate from your own CA never connects unless an administrator adds
 1. Open **Settings > Agent Configurations > Agents** and click **Add**.
 2. **Name:** `<agent-name>`. **Auth Type:** **Certificate Auth**. **Secure Message Exchange:** **Default (Embedded)**.
 
-   ![Add New Agent dialog with Certificate Auth and Default (Embedded) selected](agent-add.png?height=500px)
+   ![Add New Agent dialog with Certificate Auth and Default (Embedded) selected](agent-add.png)
 
 3. Scroll down. Paste `client-cert.pem` into **Client Certificate** and `client-key.pem` into **Client Key**. Leave
    **Installer Type** on **Bash Script**. Check that **Owners** lists at least one of your teams. If no team
@@ -132,12 +132,12 @@ name. A certificate from your own CA never connects unless an administrator adds
 
    The certificate text is hidden in the picture below.
 
-   ![Add New Agent dialog with the certificate fields, Bash Script installer type and SOC Team as owner](agent-add-certs.png?height=500px)
+   ![Add New Agent dialog with the certificate fields, Bash Script installer type and SOC Team as owner](agent-add-certs.png)
 
 The new record shows **Certificate Auth** and the certificate you pasted. Its status reads **Remote Node Connected**
 after the agent is installed (step 2).
 
-![Agent record showing Certificate Auth and the certificate](agent-record.png?height=500px)
+![Agent record showing Certificate Auth and the certificate](agent-record.png)
 
 {{% /tab %}}
 {{% /tabs %}}
@@ -193,7 +193,7 @@ after the agent is installed (step 2).
 
    The subject shows `CN=<agent-name>`, and the issuer shows `CN=FSRDefaultCA`.
 
-   ![Output of the grep and openssl check showing the certificate file paths and the certificate subject and issuer](agent-files.png?height=500px)
+   ![Output of the grep and openssl check showing the certificate file paths and the certificate subject and issuer](agent-files.png)
 
 ## You are done when
 

@@ -10,7 +10,7 @@ verified threats to you. The **Fortinet FortiGuard SOCaaS** connector brings tha
 the SOC's escalations become FortiSOC alerts that you work like any other alert, and your triage decisions flow back
 to the SOC's portal.
 
-![What the SOCaaS integration does end to end: ingestion keeps the records true to the portal, the use-case playbooks act on them, containment reaches your FortiGate](solution-overview.png?height=500px)
+![What the SOCaaS integration does end to end: ingestion keeps the records true to the portal, the use-case playbooks act on them, containment reaches your FortiGate](solution-overview.png)
 
 ## What you do
 

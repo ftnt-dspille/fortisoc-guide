@@ -13,7 +13,7 @@ action to your FortiGate. It starts from an agent that is already connected, so 
 
 - An agent with the status **Remote Node Connected**.
 
-  ![Agents list with the agent showing Remote Node Connected](agent-list-remote-node-connected.png?height=300px)
+  ![Agents list with the agent showing Remote Node Connected](agent-list-remote-node-connected.png)
 
 - Administrator access to the FortiGate CLI. You create an API user there.
 - A network path from the agent host to the FortiGate management address on HTTPS (port 443 by default).
@@ -22,12 +22,12 @@ action to your FortiGate. It starts from an agent that is already connected, so 
 
 1. Navigate to **Content Hub > Manage**. Search for **FortiGate** and open the **Fortinet FortiGate** connector.
 
-   ![Content Hub Manage view with the FortiGate connector found by search](content-hub-fortigate-manage.png?height=400px)
+   ![Content Hub Manage view with the FortiGate connector found by search](content-hub-fortigate-manage.png)
 
 2. Select the **Agents** tab. If your agent is listed with **Installed (Active)**, skip to step 2.
 3. Otherwise, click **Install Connector On Agent**.
 
-   ![FortiGate connector Agents tab with the Install Connector On Agent button](fortigate-connector-agents-tab.png?height=400px)
+   ![FortiGate connector Agents tab with the Install Connector On Agent button](fortigate-connector-agents-tab.png)
 
 4. Select your agent and click **Install**. The dialog lists only agents that have the status **Remote Node Connected**
    and that allow **Remote Connector Management**.
@@ -99,7 +99,7 @@ action to your FortiGate. It starts from an agent that is already connected, so 
 3. Copy the generated API key to a secure location. FortiGate shows it once, and you cannot retrieve it later. If you
    lose it, run the command again to generate a new key.
 
-   ![FortiGate CLI output of execute api-user generate-key fsoc, with the new API key shown once](fortigate-cli-generate-key-output.png?height=180px)
+   ![FortiGate CLI output of execute api-user generate-key fsoc, with the new API key shown once](fortigate-cli-generate-key-output.png)
 
 ## 4. Save the configuration in FortiSOC
 

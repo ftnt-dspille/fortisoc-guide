@@ -33,6 +33,8 @@ jobs:
         # /fortisoc-guide/ prefix (./fortisoc-guide/css/theme.min.css), which
         # 404s on Pages. Page-relative links resolve at any mount point.
         run: hugo --minify
+      - name: Check picture sizes
+        run: python3 .github/scripts/check_images.py
       - name: Check links
         run: python3 .github/scripts/check-links.py public "/${{ github.event.repository.name }}"
       - uses: actions/upload-pages-artifact@v3

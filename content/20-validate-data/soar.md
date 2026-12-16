@@ -13,7 +13,7 @@ Playbooks in the SOAR module automate response actions. A playbook works only wh
 1. Find the **Fortinet FortiGuard Threat Intelligence** connector and open it.
 1. Confirm that the connector is **Active**, that its configuration status is **Completed**, and that its health check is **Available**.
 
-![FortiGuard IOC connector configuration](fortiguard-connector-configuration.png?height=500px)
+![FortiGuard IOC connector configuration](fortiguard-connector-configuration.png)
 
 {{% notice warning %}}
 Do not change connector configurations unless you have a reason to. Changing a server name or SSL setting can stop playbooks from running.
@@ -38,7 +38,7 @@ The schedule controls how quickly an analyst sees a new alert in the SOAR after 
 Ingestion is not instant. The FortiSIEM schedule is typically 8 minutes, and the FortiAnalyzer schedule is typically 10 minutes. To check a logging connection without waiting, select **Trigger Ingestion Now** on the configuration row.
 {{% /notice %}}
 
-![Trigger Ingestion Now action](trigger-ingestion-now.png?height=300px)
+![Trigger Ingestion Now action](trigger-ingestion-now.png)
 
 ## Threat intelligence management
 

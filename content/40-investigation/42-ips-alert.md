@@ -27,7 +27,7 @@ The steps use `<source-ip>` for the source IP from your alert. Replace it with t
    | **Source IP** | **=** | `<source-ip>` | **OR** |
    | **Destination IP** | **=** | `<source-ip>` | |
 
-   ![Search filter with the source IP and the destination IP joined by OR, over the last five days](ips-alert-filter-source-or-destination.png?height=500px)
+   ![Search filter with the source IP and the destination IP joined by OR, over the last five days](ips-alert-filter-source-or-destination.png)
 
 3. Set the time range to **Relative** and **Last 5 Days**.
 4. Click **Apply & Run**. If the IP appears in your data, the results list its events.
@@ -37,24 +37,24 @@ The steps use `<source-ip>` for the source IP from your alert. Replace it with t
 5. Click the display template icon to the right of the query (highlighted in the picture below). The **Group By and
    Display Fields** dialog opens.
 
-   ![Display template icon to the right of the query](ips-alert-display-template-icon.png?height=90px)
+   ![Display template icon to the right of the query](ips-alert-display-template-icon.png)
 
 6. Click **Load**.
 
-   ![Group By and Display Fields dialog with Load highlighted](ips-alert-group-by-dialog.png?height=420px)
+   ![Group By and Display Fields dialog with Load highlighted](ips-alert-group-by-dialog.png)
 
 7. Select **Top Source IPs, Destination IPs** and click **Load**.
 
-   ![Load Group By and Display Fields list with Top Source IPs, Destination IPs selected](ips-alert-load-top-source-ips.png?height=420px)
+   ![Load Group By and Display Fields list with Top Source IPs, Destination IPs selected](ips-alert-load-top-source-ips.png)
 
 8. The attributes change to **Source IP**, **Destination IP**, and **COUNT( Matched Events )**, shown as **Count**.
    Click **Apply & Run**.
 
-   ![Group By attributes changed to Source IP, Destination IP and Count](ips-alert-attributes-changed.png?height=420px)
+   ![Group By attributes changed to Source IP, Destination IP and Count](ips-alert-attributes-changed.png)
 
 9. Review the table. Each row is one source and destination pair with its event count.
 
-   ![Grouped results showing source IP, destination IP and count](ips-alert-grouped-results.png?height=220px)
+   ![Grouped results showing source IP, destination IP and count](ips-alert-grouped-results.png)
 
    Look for:
    - **Destinations:** whether the source IP reached one host or several inside your network.

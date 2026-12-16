@@ -16,7 +16,7 @@ Use this procedure to open your FortiSOC instance and set up the console for the
 
 1. Go to [https://fortisoc.forticloud.com](https://fortisoc.forticloud.com) and click **Login / Create Account**.
 
-   ![FortiSOC sign-in landing page](sign-in-landing.png?height=400px)
+   ![FortiSOC sign-in landing page](sign-in-landing.png)
 
 1. Sign in with one of the following options:
    - **FortiCloud account:** Select **Email user** and sign in with the email address and password for your FortiCloud account.
@@ -30,11 +30,11 @@ Use this procedure to open your FortiSOC instance and set up the console for the
 
 1. Select your account and click **Enter**. This opens the FortiSOC instance that belongs to your account. The page also shows the instance region and the entitlements that are active.
 
-   ![Account page with the Enter button](instance-enter-page.png?height=500px)
+   ![Account page with the Enter button](instance-enter-page.png)
 
 1. Click the arrow at the top left of the console to expand the main navigation. The menu labels make the rest of this guide easier to follow.
 
-   ![Expand the main navigation](expand-navigation.png?height=500px)
+   ![Expand the main navigation](expand-navigation.png)
 
 You are done when the FortiSOC dashboard loads and the navigation menu shows the sections listed in the [introduction]({{% relref "/10-getting-started/_index.md" %}}).
 

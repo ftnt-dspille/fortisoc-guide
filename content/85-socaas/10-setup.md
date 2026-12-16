@@ -24,17 +24,17 @@ the API user's credentials.
 
 3. Click **Add Portal**, tick **SOCaaS** in the picker, and click **Add**.
 
-   ![The portal picker with the SOCaaS entry at the bottom of the list](forticloud-profile-picker.png?height=400px)
+   ![The portal picker with the SOCaaS entry at the bottom of the list](forticloud-profile-picker.png)
 
 4. The SOCaaS card lists the portal's resources. Set each of them (Alerts, Assets, Audit Logs, Dashboards, Forensic
    Analysis, MFAZ, Onboarding, Reports, Service Requests, Settings) to read-write, then click **Submit**.
 
-   ![The SOCaaS card with its resources granted](forticloud-profile-grant.png?height=400px)
+   ![The SOCaaS card with its resources granted](forticloud-profile-grant.png)
 
 5. Under **Users**, click **Add API User**. Fill in an email address and a description, leave the permission scope on
    **My Assets**, and pick the profile you just created.
 
-   ![The Add API User form with the SOCaaS profile selected](forticloud-api-user-form.png?height=400px)
+   ![The Add API User form with the SOCaaS profile selected](forticloud-api-user-form.png)
 
 6. Save the user and open it. Click **Download Credentials** and protect the ZIP with a password when the security
    check asks for one.
@@ -42,7 +42,7 @@ the API user's credentials.
 7. Unzip the file. It carries the three values the connector configuration needs: `apiId`, `password`, and `clientId`
    (`socaas`).
 
-   ![The unzipped API credential file with its values redacted](forticloud-credentials.png?height=400px)
+   ![The unzipped API credential file with its values redacted](forticloud-credentials.png)
 
    {{% notice note %}}
    Downloading the credentials again resets the API user's password every time. Store the ZIP somewhere safe. If you
@@ -71,7 +71,7 @@ the API user's credentials.
 10. Save, then click the health check button. **HEALTH CHECK: AVAILABLE** means the OAuth token exchange against
     FortiCloud and a first SOCaaS call both succeeded.
 
-    ![Configuration with the health check badge](connector-configuration.png?height=400px)
+    ![Configuration with the health check badge](connector-configuration.png)
 
 The connector caches the OAuth bearer token in the configuration and refreshes it with the refresh token, so no
 scheduled job is needed to keep the session alive.

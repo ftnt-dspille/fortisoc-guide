@@ -11,7 +11,7 @@ Use the Alert Summary to find the hosts and alerts with the most impact. Then fi
 
 1. Go to **Cases & Alerts** > **Alerts** > **Alert Summary**.
 
-   ![Open the Alert Summary](alert-summary-menu.png?height=300px)
+   ![Open the Alert Summary](alert-summary-menu.png)
 
 1. Select **Input** in the top-right corner and set the time range to the last 7 days.
 1. Review the views:
@@ -51,7 +51,7 @@ To use the filter, select the drop-down arrow next to the filter button at the t
 
 1. Make sure that you are on the **Alert Details** tab. Review **SLA Details** and **Alert Status**. Analysts use these sections to manage an alert, assign it to another analyst, and track its progress.
 
-   ![SLA details and alert status](alert-sla-and-status.png?height=300px)
+   ![SLA details and alert status](alert-sla-and-status.png)
 
    - **Ack Due Date** and **Response Due Date:** When the alert must be acknowledged and responded to.
    - **Ack SLA** and **Response SLA:** The state of each SLA, such as **Awaiting Action** until the analyst acknowledges or responds.

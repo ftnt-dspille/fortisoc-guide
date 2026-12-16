@@ -33,4 +33,4 @@ By the end of this guide, you can:
 
 Start with [Sign in]({{% relref "/10-getting-started/sign-in.md" %}}) to open your FortiSOC instance.
 
-![FortiSOC dashboard](dashboard-overview.png?height=500px)
+![FortiSOC dashboard](dashboard-overview.png)

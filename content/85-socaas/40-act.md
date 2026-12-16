@@ -9,7 +9,7 @@ The connector installs a playbook collection, **SOC Use Cases - Fortinet FortiGu
 and actions an analyst takes on a SOCaaS escalation. All three ship **inactive**; slide the toggle to Active on the
 playbook list when you are ready to use them.
 
-![The SOC Use Cases collection with its three playbooks](use-case-playbooks.png?height=400px)
+![The SOC Use Cases collection with its three playbooks](use-case-playbooks.png)
 
 ## Take triage
 
@@ -24,7 +24,7 @@ that alert's `sourceId` field, so there is nothing to type.
 
 When the run finishes, the alert's **Playbook Logs** panel shows the FINISHED run with every step green.
 
-![A finished run, opened from the playbook's Execution History](use-case-run.png?height=400px)
+![A finished run, opened from the playbook's Execution History](use-case-run.png)
 
 {{% notice note %}}
 On any other alert (no `sourceId`) the run ends with a note instead of a connector error. To force a refresh of one
@@ -61,7 +61,7 @@ configuration named after that device carries the block. URL hosts go into the g
 IP addresses go into the address group `FSR_Blocked_IPs`, enforced by a top-of-list deny policy. The run ends only
 after reading the gate's answer back - which URLs were newly blocked, which were already blocked.
 
-![The Respond run, with the gate's answer in the logs](respond-run.png?height=400px)
+![The Respond run, with the gate's answer in the logs](respond-run.png)
 
 {{% notice warning %}}
 Internal space is never touched. Addresses that are RFC1918, loopback, link-local or multicast are reported as
@@ -72,7 +72,7 @@ blocking it would cut a legitimate user.
 The run's receipt is a note on the alert, and one comment led by a *From FortiSOAR* attribution goes to the portal, so
 the SOC team sees the containment next to their alert.
 
-![The containment receipt on the alert](respond-receipt.png?height=400px)
+![The containment receipt on the alert](respond-receipt.png)
 
 An alert whose device has no fortigatev2 configuration fails safe: the run ends with a note naming the device and its
 serial, and nothing is blocked.
