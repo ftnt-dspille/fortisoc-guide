@@ -69,7 +69,7 @@ a FortiSOC alert whose `sourceId` field carries the SOCaaS alert UUID that all o
    ![SOCaaS alerts in the alerts grid](alerts-list.png)
 
 9. Open one of the alerts. It carries the SOCaaS vocabulary: severity and status resolve to the FortiSOAR picklists,
-   the name, type and escalation path come from the portal, and **Alert UUID** (`sourceId`) holds the SOCaaS alert
+   the name, type and escalation path come from the portal, and **Source ID** (`sourceId`) holds the SOCaaS alert
    UUID that the playbooks key on.
 
    ![One SOCaaS alert's detail](alert-detail.png)
