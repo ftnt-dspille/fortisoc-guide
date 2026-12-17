@@ -31,11 +31,11 @@ closes.
   per run; the rest wait for the next run. Downloads are one batched connector call per run, and only a real portal
   refusal counts against a file's 3 attempts - a file the portal keeps refusing retires and is named in the run
   summary, while a connector outage never counts against the cap.
-- **Assets.** The SOCaaS assets and endpoints become FortiSOAR asset records (find-or-create on name) linked to the
+- **Assets.** The SOCaaS assets and endpoints become FortiSOC asset records (find-or-create on name) linked to the
   alert, on tenants whose `alerts` module has the `assets` relationship. On tenants without it the records are still
   created, and the run summary says the link was skipped.
 - **FortiSOC to portal.** Analyst comments written on the alert are pushed to the portal, each led by a
-  *From FortiSOAR* attribution line.
+  *From FortiSOC* attribution line.
 
 {{% notice note %}}
 Loop prevention is three-sided, so the comment feed never ping-pongs: pulled comments skip anything this integration

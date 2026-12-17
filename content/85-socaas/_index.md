@@ -27,6 +27,6 @@ to the SOC's portal.
 
 - A SOCaaS subscription, with at least one Fortinet Security Fabric device registered to it.
 - A FortiCloud account whose subscription includes SOCaaS.
-- FortiSOAR 8.0.0 or later, with a user role that can install connectors and run the Data Ingestion wizard.
+- FortiSOC 8.0.0 or later, with a user role that can install connectors and run the Data Ingestion wizard.
 - For containment on your FortiGate: an automation agent with the FortiGate connector configured, as in
   [Automation agents]({{% relref "/45-automation-agent" %}}).

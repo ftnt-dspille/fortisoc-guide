@@ -34,7 +34,7 @@ alert right now, run Take Triage again or wait for the next Sync run
 
 ## Push a verdict back to the SOCaaS workflow
 
-**SOCaaS - Update Alert Status** needs analyst input, so it runs from the playbook's own **Execute** (FortiSOAR hides
+**SOCaaS - Update Alert Status** needs analyst input, so it runs from the playbook's own **Execute** (FortiSOC hides
 playbooks that prompt for input from a record's Execute menu).
 
 1. In **Playbooks**, open the SOC Use Cases collection, select **SOCaaS - Update Alert Status**, and click
@@ -69,7 +69,7 @@ skipped, never blocked - and a public *source* IP is reported too, because it is
 blocking it would cut a legitimate user.
 {{% /notice %}}
 
-The run's receipt is a note on the alert, and one comment led by a *From FortiSOAR* attribution goes to the portal, so
+The run's receipt is a note on the alert, and one comment led by a *From FortiSOC* attribution goes to the portal, so
 the SOC team sees the containment next to their alert.
 
 ![The containment receipt on the alert](respond-receipt.png)

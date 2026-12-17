@@ -28,7 +28,7 @@ a FortiSOC alert whose `sourceId` field carries the SOCaaS alert UUID that all o
 
 4. Click **Fetch Data**. The wizard runs the fetch in preview mode and lands on Field Mapping, where each SOCaaS field
    lands in the `alerts` module: the name, a status expression that maps the SOCaaS closure workflow onto the
-   FortiSOAR status picklist, severity, type, SLA, and the rest.
+   FortiSOC status picklist, severity, type, SLA, and the rest.
 
    ![The wizard's Field Mapping step](wizard-mapping.png)
 
@@ -68,7 +68,7 @@ a FortiSOC alert whose `sourceId` field carries the SOCaaS alert UUID that all o
 
    ![SOCaaS alerts in the alerts grid](alerts-list.png)
 
-9. Open one of the alerts. It carries the SOCaaS vocabulary: severity and status resolve to the FortiSOAR picklists,
+9. Open one of the alerts. It carries the SOCaaS vocabulary: severity and status resolve to the FortiSOC picklists,
    the name, type and escalation path come from the portal, and **Source ID** (`sourceId`) holds the SOCaaS alert
    UUID that the playbooks key on.
 
