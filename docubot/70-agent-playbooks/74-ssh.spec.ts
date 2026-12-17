@@ -27,7 +27,7 @@
 // T=<this repo> DEVICE=fsoc) and leave the tenant tab open. Run: make chapter T=<this repo> CH=70-agent-playbooks
 import { chapter, type StepCtx } from 'docubot';
 import { fortisoc, fortisoarPolicy } from 'docubot/products/fortisoc';
-import type { FortisoarSession } from 'docubot/products/fortisoc';
+import type { FortisocSession } from 'docubot/products/fortisoc';
 
 /** The page's `<your-name>` placeholder: every object this chapter creates carries it. */
 const IDENT = 'fsg';
@@ -79,7 +79,7 @@ function sshIdentities(): { agent: string; sshConfig: string } {
 }
 
 /** The playbook's uuid by exact name (null when absent) - the arrange's count-verified read. */
-async function playbookUuid(fsoc: FortisoarSession, name: string): Promise<string | null> {
+async function playbookUuid(fsoc: FortisocSession, name: string): Promise<string | null> {
   const rows = await fsoc.api('GET', '/api/3/workflows?$limit=1000') as { 'hydra:member'?: Array<{ name?: string; uuid?: string }> };
   const hit = (rows?.['hydra:member'] ?? []).find((w) => w.name === name);
   return hit?.uuid ?? null;
@@ -93,7 +93,7 @@ async function playbookUuid(fsoc: FortisoarSession, name: string): Promise<strin
  */
 async function buildSshPlaybooks(
   ctx: StepCtx,
-  fsoc: FortisoarSession,
+  fsoc: FortisocSession,
   opts: { agent: string; sshConfig: string; shoot: boolean; which?: { hostFacts?: boolean; checkPort?: boolean } },
 ): Promise<void> {
   const which = { hostFacts: true, checkPort: true, ...opts.which };

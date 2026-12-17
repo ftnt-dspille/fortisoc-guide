@@ -16,7 +16,7 @@
 // Run: make chapter T=<this repo> CH=86-auto-response
 import { chapter, type StepCtx } from 'docubot';
 import { fortisoc, fortisoarPolicy, fsocPages } from 'docubot/products/fortisoc';
-import type { FortisoarSession } from 'docubot/products/fortisoc';
+import type { FortisocSession } from 'docubot/products/fortisoc';
 
 const COLLECTION = 'FortiSOC Auto-Response Demo';
 const GENERATE = 'Demo: Generate Sample Alert';
@@ -46,12 +46,12 @@ function identities(): { agent: string; fgConfig: string; edrConfig: string } {
 }
 
 /** A picture with the header's scheduled-upgrade notice dismissed: every page load brings the notice back. */
-async function snap(fsoc: FortisoarSession, id: string, opts: Parameters<FortisoarSession['shot']>[1] = {}): Promise<void> {
+async function snap(fsoc: FortisocSession, id: string, opts: Parameters<FortisocSession['shot']>[1] = {}): Promise<void> {
   await fsoc.ui.tasks.dismissAnnouncement();
   await fsoc.shot(id, opts);
 }
 
-async function open(ctx: StepCtx): Promise<FortisoarSession> {
+async function open(ctx: StepCtx): Promise<FortisocSession> {
   const fsoc = await ctx.open(fortisoc, 'fsoc');
   await fsoc.viewport(1600, 1000);
   await fsoc.reloadAppRoot();
@@ -62,7 +62,7 @@ async function open(ctx: StepCtx): Promise<FortisoarSession> {
 }
 
 /** Run the generator from the alert list with one scenario; track and return the alert it made. */
-async function generate(ctx: StepCtx, fsoc: FortisoarSession, scenario: string, nameRe: RegExp, search: string,
+async function generate(ctx: StepCtx, fsoc: FortisocSession, scenario: string, nameRe: RegExp, search: string,
   onFilled?: () => Promise<unknown>): Promise<{ id: string; name: string }> {
   const before = await fsoc.findAlert(nameRe, { search });
   await fsocPages.openAlertList(fsoc);
