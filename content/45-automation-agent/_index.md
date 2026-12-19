@@ -21,6 +21,8 @@ Complete these two pages in order:
 2. [Configure the FortiGate connector]({{% relref "/45-automation-agent/20-fortigate-connector" %}}). Install the
    FortiGate connector on the agent, create an API user on the FortiGate, and save a configuration that targets the
    agent.
+3. [Install and upgrade a custom connector]({{% relref "/45-automation-agent/30-custom-connector" %}}). Upload your own
+   connector, install it on the agent, run an action on it, and move the agent to a newer version.
 
 ## Requirements
 
